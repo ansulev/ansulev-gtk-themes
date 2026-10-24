@@ -1,6 +1,6 @@
 # ansulev-gtk-themes
 
-GTK themes for ANSULEV Linux boxes. Two themes that exist in no other repo and
+GTK themes for Ansulev Lab Linux boxes. Two themes that exist in no other repo and
 are owned by no package.
 
 | theme | origin |
