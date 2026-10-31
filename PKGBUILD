@@ -17,7 +17,7 @@
 
 pkgname=ansulev-gtk-themes
 pkgver=1.0
-pkgrel=3
+pkgrel=4
 pkgdesc="GTK themes — ANSULEV workspace"
 arch=('any')
 url="https://github.com/ansulev/ansulev-gtk-themes"
@@ -37,7 +37,8 @@ options=(!strip !emptydirs)
 makedepends=('orchis-theme' 'perl' 'imagemagick')
 optdepends=('xfwm4: xfwm4 window decorations'
             'plank: plank dock theme'
-            'marco: metacity-1 decorations, for a MATE session')
+            'marco: metacity-1 decorations, for a MATE session'
+            'papirus-folders: hook keeps Papirus-Dark folders violet, matching Rosepine-Dark-Moon')
 
 # Dropped at install: cinnamon and gnome-shell (neither desktop is installed),
 # and openbox-3 (ansulev-openbox-themes owns that layer — Everforest-Dark's copy
@@ -60,6 +61,8 @@ package() {
 	_orchis_xfwm4 Orchis-Dark       "$_themesdir/Orchis-Dark-Pro"       1   2
 	_orchis_xfwm4 Orchis-Dark-hdpi  "$_themesdir/Orchis-Dark-Pro-hdpi"  1.5 3
 	_orchis_xfwm4 Orchis-Dark-xhdpi "$_themesdir/Orchis-Dark-Pro-xhdpi" 2   4
+	install -Dm644 "$startdir"/papirus-folders-violet.hook \
+		"$pkgdir"/usr/share/libalpm/hooks/90-ansulev-papirus-folders.hook
 	find "$_themesdir" -type d -exec chmod 755 {} +
 	find "$_themesdir" -type f -exec chmod 644 {} +
 }

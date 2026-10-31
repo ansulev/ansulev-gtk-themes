@@ -1,0 +1,11 @@
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = papirus-icon-theme
+Target = ansulev-gtk-themes
+
+[Action]
+Description = Setting Papirus-Dark folders to violet (Rose Pine Moon iris)...
+When = PostTransaction
+Exec = /usr/bin/sh -c 'command -v papirus-folders >/dev/null && papirus-folders -C violet -t Papirus-Dark >/dev/null || true'
