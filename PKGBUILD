@@ -4,8 +4,11 @@
 # 2026-08-15: owned by no package, absent from archcraft upstream, and absent
 # from ansulev/gtk-themes.
 #
-#   Rosepine-Dark-Moon  no upstream anywhere — the openbox OB-Rosepine-Dark-Moon
-#                       was derived from this theme's own gtk.css
+#   Rosepine-Dark-Moon  a prebuilt "Rosepine-BL-LB-Dark-Moon" from Fausto-Korpsvart/
+#                       Rose-Pine-GTK-Theme (GPL-3.0), archived upstream since
+#                       2025-10-23 — maintained here. Local fixes sit in an
+#                       "Ansulev Lab fixes" block at the end of each gtk.css.
+#                       OB-Rosepine-Dark-Moon was derived from this gtk.css.
 #   Everforest-Dark     Angel's variant, 75 files apart from the archcraft source
 #                       (cinnamon.css, gnome-shell assets, checkbox/toggle SVGs)
 #
@@ -14,7 +17,7 @@
 
 pkgname=ansulev-gtk-themes
 pkgver=1.0
-pkgrel=1
+pkgrel=2
 pkgdesc="GTK themes — ANSULEV workspace"
 arch=('any')
 url="https://github.com/ansulev/ansulev-gtk-themes"

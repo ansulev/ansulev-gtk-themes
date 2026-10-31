@@ -5,7 +5,7 @@ are owned by no package.
 
 | theme | origin |
 |---|---|
-| `Rosepine-Dark-Moon` | no upstream found — not in archcraft, not in `ansulev/gtk-themes`, not in any Arch or AUR package |
+| `Rosepine-Dark-Moon` | prebuilt `Rosepine-BL-LB-Dark-Moon` from [Fausto-Korpsvart/Rose-Pine-GTK-Theme](https://github.com/Fausto-Korpsvart/Rose-Pine-GTK-Theme) (GPL-3.0); upstream archived 2025-10-23, maintained here |
 | `Everforest-Dark` | Angel's variant, 75 files apart from the archcraft source |
 
 Both were live-only under `~/.themes` until 2026-08-15, which made them one
@@ -31,6 +31,19 @@ need.
 
 Filtering happens in `package()`, never in the tree. There is no second copy of
 these themes to recover from.
+
+## Rosepine-Dark-Moon fixes
+
+Upstream is archived, so fixes land here. CSS overrides are appended as an
+"Ansulev Lab fixes" block at the end of `gtk.css` (and the identical
+`gtk-dark.css`), never scattered through the compiled rules.
+
+| area | upstream | fix |
+|---|---|---|
+| GTK3 selection | `treeview.view:selected` = Dawn `#f2e9e1` bg, dark fg (Thunar sidebar/list) | iris `rgba(196,167,231,.30)`, fg `#faf4ed`; hover `.36`, backdrop `.20` |
+| GTK4 selection | `alpha(currentColor,.06)`, weaker than hover `.08` | same iris scale as GTK3 |
+| GTK3 warning | `border-spacing` (GTK4-only) in `combobox > button > box` | removed |
+| GTK2 warnings | `engine "adwaita"` — Arch ships no GTK2 Adwaita engine | removed; pixmap engine draws as before |
 
 ## Build
 

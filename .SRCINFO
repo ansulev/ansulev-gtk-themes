@@ -1,7 +1,7 @@
 pkgbase = ansulev-gtk-themes
 	pkgdesc = GTK themes — ANSULEV workspace
 	pkgver = 1.0
-	pkgrel = 1
+	pkgrel = 2
 	url = https://github.com/ansulev/ansulev-gtk-themes
 	arch = any
 	license = GPL3

@@ -8523,3 +8523,38 @@ read if you used those and something break with a version upgrade you're on your
 @define-color popover_fg_color #faf4ed;
 @define-color shade_color rgba(250, 244, 237, 0.12);
 @define-color scrollbar_outline_color rgba(250, 244, 237, 0.12);
+
+/*****************************************************************
+ * Ansulev Lab fixes — selection                                  *
+ * Upstream selection was alpha(currentColor, 0.06), weaker than  *
+ * hover (0.08): a selected row was indistinguishable. Selection  *
+ * is now Moon iris, matching the GTK3 fix.                       *
+ *****************************************************************/
+.view:selected, iconview:selected, gridview > child:selected,
+columnview.view:selected, treeview.view:selected,
+columnview > listview > row:selected, row:selected,
+row.activatable:selected, .navigation-sidebar > row:selected,
+.nautilus-window .nautilus-grid-view child.activatable:selected,
+.nautilus-window .nautilus-list-view child.activatable:selected {
+  color: #faf4ed;
+  background-color: rgba(196, 167, 231, 0.3);
+}
+
+.view:selected:hover, row:selected:hover, row.activatable:selected:hover,
+.navigation-sidebar > row:selected:hover,
+row:selected:focus, row:selected:focus-visible:focus-within,
+.navigation-sidebar > row:selected:focus-visible:focus-within,
+.nautilus-window .nautilus-grid-view child.activatable:selected:hover,
+.nautilus-window .nautilus-list-view child.activatable:selected:hover {
+  background-color: rgba(196, 167, 231, 0.36);
+}
+
+row:selected:focus:hover, row:selected:focus-visible:focus-within:hover,
+.navigation-sidebar > row:selected:focus-visible:focus-within:hover {
+  background-color: rgba(196, 167, 231, 0.42);
+}
+
+.view:selected:backdrop, row:selected:backdrop,
+.navigation-sidebar > row:selected:backdrop {
+  background-color: rgba(196, 167, 231, 0.2);
+}
