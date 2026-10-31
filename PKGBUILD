@@ -17,7 +17,7 @@
 
 pkgname=ansulev-gtk-themes
 pkgver=1.0
-pkgrel=2
+pkgrel=3
 pkgdesc="GTK themes — ANSULEV workspace"
 arch=('any')
 url="https://github.com/ansulev/ansulev-gtk-themes"

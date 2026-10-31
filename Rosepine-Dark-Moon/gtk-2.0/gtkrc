@@ -12,17 +12,17 @@
 # order to not mess up the dark theme.
 
 # Text/base
-gtk-color-scheme = "text_color:#FAf4ED\nbase_color:#232136"
+gtk-color-scheme = "text_color:#e0def4\nbase_color:#232136"
 # Foreground/background
-gtk-color-scheme = "fg_color:#FAf4ED\nbg_color:#232136"
+gtk-color-scheme = "fg_color:#e0def4\nbg_color:#232136"
 # Selected foreground/background
-gtk-color-scheme = "selected_fg_color:#FAf4ED\nselected_bg_color:#9CCFD8"
+gtk-color-scheme = "selected_fg_color:#e0def4\nselected_bg_color:#9CCFD8"
 # Titlebar foreground/background
-gtk-color-scheme = "titlebar_fg_color:#FAf4ED\ntitlebar_bg_color:#232032"
+gtk-color-scheme = "titlebar_fg_color:#e0def4\ntitlebar_bg_color:#232032"
 # Menus
 gtk-color-scheme = "menu_color:#34304B"
 # Tooltips foreground/background
-gtk-color-scheme = "tooltip_fg_color:#FAf4ED\ntooltip_bg_color:#454064"
+gtk-color-scheme = "tooltip_fg_color:#e0def4\ntooltip_bg_color:#454064"
 # Links
 gtk-color-scheme = "link_color:#56949F\nvisited_link_color:#C4A7E7"
 
