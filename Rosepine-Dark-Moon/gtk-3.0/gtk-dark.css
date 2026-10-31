@@ -8634,3 +8634,43 @@ treeview.view:selected:backdrop {
 .thunar .sidebar, .thunar .sidebar treeview.view, .thunar .sidebar .view {
   background-color: #2a273f;
 }
+
+/*****************************************************************
+ * Ansulev Lab — Thunar selection, all states                     *
+ * One subtle iris scale for sidebar tree and file pane (icon,    *
+ * list, compact). Explicit selectors outrank the sidebar surface *
+ * rule above and the upstream foam/cream `.view:selected`.       *
+ *****************************************************************/
+.thunar .view:selected,
+.thunar iconview:selected,
+.thunar widget.view:selected,
+.thunar treeview.view:selected,
+.thunar .sidebar treeview.view:selected,
+.thunar .standard-view.frame widget.view:selected,
+.thunar .standard-view.frame treeview.view:selected {
+  color: #e0def4;
+  background-color: rgba(196, 167, 231, 0.30);
+}
+
+.thunar .view:selected:focus,
+.thunar iconview:selected:focus,
+.thunar treeview.view:selected:focus,
+.thunar .sidebar treeview.view:selected:focus {
+  color: #e0def4;
+  background-color: rgba(196, 167, 231, 0.34);
+}
+
+.thunar .view:selected:hover,
+.thunar iconview:selected:hover,
+.thunar treeview.view:selected:hover,
+.thunar .sidebar treeview.view:selected:hover {
+  background-color: rgba(196, 167, 231, 0.40);
+}
+
+.thunar .view:selected:backdrop,
+.thunar iconview:selected:backdrop,
+.thunar treeview.view:selected:backdrop,
+.thunar .sidebar treeview.view:selected:backdrop {
+  color: #e0def4;
+  background-color: rgba(196, 167, 231, 0.20);
+}
