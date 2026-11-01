@@ -8674,3 +8674,37 @@ treeview.view:selected:backdrop {
   color: #e0def4;
   background-color: rgba(196, 167, 231, 0.20);
 }
+
+/*****************************************************************
+ * Ansulev Lab — Thunar file pane selection, same visible colour  *
+ * as the sidebar tree row: iris .21 over #393552 ≈ iris .30 over *
+ * #2a273f (#584d71). Hover on a selected item is one step firmer.   *
+ * Unfocused window: one step softer.                             *
+ *****************************************************************/
+.thunar .standard-view iconview:selected,
+.thunar .standard-view .view:selected,
+.thunar .standard-view widget.view:selected,
+.thunar .standard-view treeview.view:selected,
+.thunar .standard-view.frame widget.view:selected,
+.thunar .standard-view.frame treeview.view:selected {
+  color: #e0def4;
+  background-color: rgba(196, 167, 231, 0.21);
+}
+
+.thunar .standard-view iconview:selected:focus,
+.thunar .standard-view .view:selected:focus,
+.thunar .standard-view treeview.view:selected:focus {
+  background-color: rgba(196, 167, 231, 0.21);
+}
+
+.thunar .standard-view iconview:selected:hover,
+.thunar .standard-view .view:selected:hover,
+.thunar .standard-view treeview.view:selected:hover {
+  background-color: rgba(196, 167, 231, 0.27);
+}
+
+.thunar .standard-view iconview:selected:backdrop,
+.thunar .standard-view .view:selected:backdrop,
+.thunar .standard-view treeview.view:selected:backdrop {
+  background-color: rgba(196, 167, 231, 0.14);
+}
