@@ -72,3 +72,30 @@ textview border {
   color: {{muted}};
   box-shadow: inset -1px 0 {{edge}};
 }
+
+/* Menus: flat. A rounded menu over a non-composited popup window leaves black
+   corner fill (and the 6px margin a black frame). Square, no margin, 1px edge. */
+menu, .csd menu, .popup menu, window.popup menu {
+  margin: 0;
+  padding: 4px;
+  border: none;
+  border-radius: 0;
+  background-color: {{surface}};
+  box-shadow: inset 0 0 0 1px {{edge}};
+}
+
+.popup decoration, .csd.popup decoration, window.popup decoration {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Every submenu is the same `menu` node; its scroll arrows and items follow the flat rule. */
+menu > arrow, menu > arrow.top, menu > arrow.bottom {
+  margin: 0;
+  border-radius: 0;
+  background-color: {{surface}};
+}
+
+menu menuitem, menubar > menuitem > menu menuitem, .menubar > menuitem > menu menuitem {
+  border-radius: 0;
+}

@@ -51,8 +51,8 @@ def build_demo() -> Gtk.Window:
     return win
 
 
-def snap(widget: Gtk.Widget, path: str) -> None:
-    gw = widget.get_window()
+def snap(widget, path: str, raw: bool = False) -> None:
+    gw = widget if raw else widget.get_window()
     pb = Gdk.pixbuf_get_from_window(gw, 0, 0, gw.get_width(), gw.get_height())
     pb.savev(path, "png", [], [])
 
@@ -66,7 +66,14 @@ def main() -> None:
     demo.show_all()
     fc.show_all()
 
+    menu = Gtk.Menu()
+    for label in ("Open", "Save", "Quit"):
+        menu.append(Gtk.MenuItem(label=label))
+    menu.show_all()
+    menu.popup(None, None, lambda m, *a: (300, 300, True), None, 0, 0)
+
     def shoot() -> bool:
+        snap(menu.get_window(), out.replace(".png", "-menu.png"), raw=True)
         snap(fc, out)
         snap(demo, out.replace(".png", "-demo.png"))
         Gtk.main_quit()
