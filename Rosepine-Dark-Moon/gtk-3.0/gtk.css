@@ -122,12 +122,12 @@ treeview.view:selected {
 }
 
 .gtkstyle-fallback:hover {
-  background-color: #191726;
+  background-color: #2a273f;
   color: #e0def4;
 }
 
 .gtkstyle-fallback:active {
-  background-color: #0e0e16;
+  background-color: #232136;
   color: #e0def4;
 }
 
@@ -1842,7 +1842,7 @@ menubar > menuitem > window.popup.background > menu menuitem,
 menu {
   margin: 6px;
   padding: 6px;
-  background-color: #211f33;
+  background-color: #2a273f;
   background-clip: border-box;
   border-radius: 12px;
 }
@@ -1948,7 +1948,7 @@ menu separator {
 popover.background {
   transition: box-shadow 75ms cubic-bezier(0, 0, 0.2, 1);
   padding: 0;
-  background-color: #211f33;
+  background-color: #2a273f;
   border-radius: 12px;
 }
 
@@ -1990,7 +1990,7 @@ popover.background > scrolledwindow > viewport.frame > list > row {
 
 popover.background .view:not(:selected),
 popover.background toolbar {
-  background-color: #211f33;
+  background-color: #2a273f;
 }
 
 popover.background button,
@@ -3625,12 +3625,8 @@ filechooser .dialog-action-box {
   border-top: 1px solid transparent;
 }
 
-filechooser treeview.view header > button {
-  background-color: #101019;
-}
-
 filechooser #pathbarbox {
-  background-color: #101019;
+  background-color: #232136;
   border-radius: 12px 12px 0 0;
   margin: 0 4px;
 }
@@ -3641,7 +3637,7 @@ filechooser stack.view {
 }
 
 filechooser stack.view scrolledwindow {
-  background-color: #101019;
+  background-color: #2a273f;
   border-radius: 0 0 12px 12px;
 }
 
@@ -3668,7 +3664,7 @@ filechooser paned > separator {
 }
 
 filechooser paned box.vertical {
-  background-color: #101019;
+  background-color: #2a273f;
   border-radius: 12px;
   margin: 0 6px 0 1px;
 }
@@ -6448,7 +6444,7 @@ window.background.chromium > menubar {
 }
 
 window.background.chromium menu {
-  background-color: #211f33;
+  background-color: #2a273f;
   border: 1px solid rgba(35, 33, 54, 0.75);
   border-radius: 0;
 }
@@ -8514,7 +8510,7 @@ read if you used those and something break with a version upgrade you're on your
 @define-color wm_focused_title #e0def4;
 @define-color wm_unfocused_title rgba(224, 222, 244, 0.7);
 @define-color wm_highlight rgba(224, 222, 244, 0.1);
-@define-color wm_border #0c0b12;
+@define-color wm_border #232136;
 @define-color wm_focused_bg #232136;
 @define-color wm_unfocused_bg #232136;
 @define-color wm_button_icon #e0def4;

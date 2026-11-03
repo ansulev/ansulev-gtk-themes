@@ -1,0 +1,20 @@
+{
+  "_doc": "Role palette = single source of truth for the surface set. Everforest keeps its bg_dim (#232a2e) as the panel surface, so the darkest allowed surface is `surface`. Lint floor = darkest role. remap: off-palette upstream hex -> role.",
+  "roles": {
+    "base": "#272e33",
+    "surface": "#232a2e",
+    "overlay": "#293136",
+    "edge": "#434a4e",
+    "fg": "#fffbef"
+  },
+  "remap": {
+    "#0d0e11": "surface",
+    "#1e2326": "surface",
+    "#1c2125": "surface",
+    "#111416": "base",
+    "#080a0b": "base"
+  },
+  "drop_rules": [
+    "filechooser treeview.view header > button"
+  ]
+}

@@ -2568,7 +2568,7 @@ popover > arrow,
 popover > contents {
   transition: box-shadow 75ms cubic-bezier(0, 0, 0.2, 1);
   padding: 6px;
-  background-color: #211f33;
+  background-color: #2a273f;
   border-radius: 12px;
   color: #e0def4;
   border: none;
@@ -2614,7 +2614,7 @@ popover > contents > box > button {
 
 popover .view:not(:selected),
 popover toolbar {
-  background-color: #211f33;
+  background-color: #2a273f;
 }
 
 popover button,
@@ -7414,8 +7414,8 @@ calendar-view {
 .sidebar-pane .sidebar > scrolledwindow,
 .sidebar-pane toolbarview > scrolledwindow,
 .sidebar-pane navigation-view-page stack > scrolledwindow, .sidebar-pane, filechooser paned > box, placessidebar > scrolledwindow, agenda-view list.background, .tweak-titlebar-left, .tweak-titlebar-left:backdrop, leaflet.unfolded > box > scrolledwindow, leaflet.unfolded .contacts-contact-list > scrolledwindow, .sidebar-pane toolbarview > stack > box > widget > widget > scrolledwindow {
-  background-color: #101019;
-  background-color: #191726;
+  background-color: #2a273f;
+  background-color: #2a273f;
   color: #e0def4;
   border-radius: 0;
   margin: 0;
@@ -7864,7 +7864,7 @@ preferencespage > scrolledwindow > viewport > clamp > box {
 
 preferencesgroup > box background-preview widget.sidebar,
 preferencesgroup > box widget.header-bar:not(.editable-area) {
-  background-color: #101019;
+  background-color: #2a273f;
 }
 
 preferencesgroup > box,
@@ -8372,7 +8372,7 @@ read if you used those and something break with a version upgrade you're on your
 @define-color wm_focused_title #e0def4;
 @define-color wm_unfocused_title rgba(224, 222, 244, 0.7);
 @define-color wm_highlight rgba(224, 222, 244, 0.1);
-@define-color wm_border #0c0b12;
+@define-color wm_border #232136;
 @define-color wm_focused_bg #232136;
 @define-color wm_unfocused_bg #232136;
 @define-color wm_button_icon #e0def4;

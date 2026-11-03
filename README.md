@@ -45,6 +45,18 @@ Upstream is archived, so fixes land here. CSS overrides are appended as an
 | GTK3 warning | `border-spacing` (GTK4-only) in `combobox > button > box` | removed |
 | GTK2 warnings | `engine "adwaita"` — Arch ships no GTK2 Adwaita engine | removed; pixmap engine draws as before |
 
+## Design rules (apply to every theme, enforced by `tools/`)
+
+One role palette per theme in `tools/palettes/<theme>.json` is the source of truth.
+
+1. **Roles, not hex.** Every surface is `base` (chrome), `surface` (panels, sidebars, popovers, statusbar) or `overlay` (content, headers). No other background.
+2. **Floor.** Nothing is darker than the darkest role. No stray blacks.
+3. **Base rule wins.** A widget has one rule; component-specific overrides that only repaint it are dropped (`drop_rules`), not stacked.
+4. **Upstream outliers are remapped**, never patched per window (`remap`).
+5. Gate: `python3 -I tools/theme-lint.py <Theme>` must exit 0 before any release.
+
+New theme = new palette JSON, then `theme-normalize.py <Theme>` and `theme-lint.py <Theme>`.
+
 ## Build
 
 ```bash
