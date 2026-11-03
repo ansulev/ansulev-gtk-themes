@@ -1,6 +1,6 @@
 /* Window chrome ladder (roles per theme in the palette JSON "chrome" key).
    Titlebar and statusbar bookend the window; menubar, toolbar, window and content
-   are four different steps. Every bar edge is one 1px {{edge}} line. */
+   are four different steps. A colour step separates neighbouring bars, so they get no border line; only the titlebar (bottom) and statusbar (top) carry one 1px {{edge}} line against the window. */
 .titlebar, headerbar, .titlebar:backdrop, headerbar:backdrop {
   background-color: {{titlebar}};
   box-shadow: inset 0 -1px {{edge}};
@@ -9,12 +9,12 @@
 
 menubar, .menubar, menubar:backdrop, .menubar:backdrop {
   background-color: {{menubar}};
-  box-shadow: inset 0 -1px {{edge}};
+  box-shadow: none;
 }
 
 toolbar, .toolbar, .primary-toolbar, toolbar:backdrop {
   background-color: {{toolbar}};
-  box-shadow: inset 0 -1px {{edge}};
+  box-shadow: none;
 }
 
 statusbar, .thunar statusbar, statusbar:backdrop, .thunar statusbar:backdrop {
@@ -45,7 +45,7 @@ notebook > header {
   background-color: {{menubar}};
   border: none;
   border-radius: 0;
-  box-shadow: inset 0 -1px {{edge}};
+  box-shadow: none;
 }
 
 notebook > stack {
