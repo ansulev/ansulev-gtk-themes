@@ -5,16 +5,24 @@
     "surface": "#232a2e",
     "overlay": "#293136",
     "edge": "#434a4e",
-    "fg": "#fffbef"
+    "fg": "#fffbef",
+    "crust": "#1e2326"
   },
   "remap": {
     "#0d0e11": "surface",
-    "#1e2326": "surface",
     "#1c2125": "surface",
     "#111416": "base",
     "#080a0b": "base"
   },
   "drop_rules": [
     "filechooser treeview.view header > button"
-  ]
+  ],
+  "chrome": {
+    "titlebar": "crust",
+    "menubar": "surface",
+    "toolbar": "base",
+    "statusbar": "crust",
+    "window": "base",
+    "sidebar": "surface"
+  }
 }

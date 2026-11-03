@@ -1,0 +1,60 @@
+/* Window chrome ladder (roles per theme in the palette JSON "chrome" key).
+   Titlebar and statusbar bookend the window; menubar, toolbar, window and content
+   are four different steps. Every bar edge is one 1px {{edge}} line. */
+.titlebar, headerbar, .titlebar:backdrop, headerbar:backdrop {
+  background-color: {{titlebar}};
+  box-shadow: inset 0 -1px {{edge}};
+  border-color: {{edge}};
+}
+
+menubar, .menubar, menubar:backdrop, .menubar:backdrop {
+  background-color: {{menubar}};
+  box-shadow: inset 0 -1px {{edge}};
+}
+
+toolbar, .toolbar, .primary-toolbar, toolbar:backdrop {
+  background-color: {{toolbar}};
+  box-shadow: inset 0 -1px {{edge}};
+}
+
+statusbar, .thunar statusbar, statusbar:backdrop, .thunar statusbar:backdrop {
+  background-color: {{statusbar}};
+  box-shadow: inset 0 1px {{edge}};
+}
+
+window.background, window.background:backdrop {
+  background-color: {{window}};
+}
+
+/* GtkStatusbar's code adds a 10px side margin that lets the window colour show
+   around the bar; -10px cancels it (same trick Thunar/Pluma/Caja use). */
+statusbar, .thunar statusbar {
+  margin: 0 -10px;
+  padding: 3px 14px;
+}
+
+/* Tabs: header one step off the toolbar above it; no rounded frame, no outline.
+   The 12% frame border was the pale vertical line cutting the tab row. */
+notebook, notebook.frame {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+notebook > header {
+  background-color: {{menubar}};
+  border: none;
+  border-radius: 0;
+  box-shadow: inset 0 -1px {{edge}};
+}
+
+notebook > stack {
+  border-radius: 0;
+}
+
+filechooser #pathbarbox {
+  background-color: {{window}};
+  border-radius: 0;
+  margin: 0;
+  box-shadow: inset 0 -1px {{edge}};
+}

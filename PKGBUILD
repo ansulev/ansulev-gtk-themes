@@ -16,8 +16,8 @@
 # Pruning the source would be irreversible — there is no other copy.
 
 pkgname=ansulev-gtk-themes
-pkgver=1.1
-pkgrel=3
+pkgver=1.2
+pkgrel=1
 pkgdesc="GTK themes — ANSULEV workspace"
 arch=('any')
 url="https://github.com/ansulev/ansulev-gtk-themes"
