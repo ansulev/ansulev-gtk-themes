@@ -6,7 +6,8 @@
     "overlay": "#293136",
     "edge": "#434a4e",
     "fg": "#fffbef",
-    "crust": "#1e2326"
+    "crust": "#1e2326",
+    "muted": "#859289"
   },
   "remap": {
     "#0d0e11": "surface",

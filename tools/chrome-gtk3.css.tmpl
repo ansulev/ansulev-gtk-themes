@@ -58,3 +58,17 @@ filechooser #pathbarbox {
   margin: 0;
   box-shadow: inset 0 -1px {{edge}};
 }
+
+/* Editors own their colours (GtkSourceView style schemes). The generic .view:hover
+   tint (8% foreground) would shift an editor's background and gutter on mouse-over. */
+textview:hover, textview.view:hover, textview text:hover {
+  box-shadow: none;
+}
+
+/* Plain GtkTextView gutter (l3afpad, Leafpad, gedit-likes without a style scheme):
+   line numbers sit on their own step so they read as a margin, not as text. */
+textview border {
+  background-color: {{surface}};
+  color: {{muted}};
+  box-shadow: inset -1px 0 {{edge}};
+}

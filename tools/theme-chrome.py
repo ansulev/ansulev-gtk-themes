@@ -18,6 +18,8 @@ TARGETS = {"gtk-3.0": "chrome-gtk3.css.tmpl", "gtk-4.0": "chrome-gtk4.css.tmpl"}
 def render(tmpl: str, pal: dict) -> str:
     vals = {k: pal["roles"][v] for k, v in pal["chrome"].items()}
     vals["edge"] = pal["roles"]["edge"]
+    vals["muted"] = pal["roles"]["muted"]
+    vals["surface"] = pal["roles"]["surface"]
     return re.sub(r"\{\{(\w+)\}\}", lambda m: vals[m.group(1)], tmpl)
 
 
