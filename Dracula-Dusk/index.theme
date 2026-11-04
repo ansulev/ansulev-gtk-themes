@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Dracula-Dusk
+Comment=Dracula, lower chroma and warmer surfaces for long coding sessions
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Dracula-Dusk
+MetacityTheme=Dracula-Dusk
+IconTheme=Papirus-Dark
+ButtonLayout=menu:minimize,maximize,close

@@ -7,6 +7,7 @@ are owned by no package.
 |---|---|
 | `Rosepine-Dark-Moon` | prebuilt `Rosepine-BL-LB-Dark-Moon` from [Fausto-Korpsvart/Rose-Pine-GTK-Theme](https://github.com/Fausto-Korpsvart/Rose-Pine-GTK-Theme) (GPL-3.0); upstream archived 2025-10-23, maintained here |
 | `Everforest-Dark` | Angel's variant, 75 files apart from the archcraft source |
+| `Dracula-Dusk` | [Dracula](https://github.com/dracula/gtk) (MIT) recoloured with the Dracula Dusk palette (`github.com/ansulev/dracula-dusk`): lower chroma, dim warm foreground `#c8c5be`, soft selection `#454158`. Upstream Dracula stays with `dracula-gtk-theme` |
 
 Both were live-only under `~/.themes` until 2026-08-15, which made them one
 `rm -rf` from gone. This repo is now their source of truth.
@@ -58,6 +59,8 @@ One role palette per theme in `tools/palettes/<theme>.json` is the source of tru
 7. Gate: `python3 -I tools/theme-lint.py <Theme>` must exit 0 before any release.
 
 8. **xfwm4 per display tier.** The repo holds the 4K (2x, 68px bar) frame, recoloured onto the palette by `python3 -I tools/xfwm4-recolor.py <Theme>` (gradient map by luminance; palette colours map to themselves). `package()` ships `<Theme>` (1x), `<Theme>-hdpi` (1.5x) and `<Theme>-xhdpi` (2x), the names `autoscale-displays` switches between. Decoration: leave `GTK_CSD` unset, since on gtk3-classic `GTK_CSD=0` makes apps draw their own headerbar.
+
+9. **Porting an upstream theme** (Dracula-Dusk is the pattern): copy the installed upstream, patch hex with the project's map (`dracula-dusk.sh`), make `gtk-3.0/gtk.css` the single compiled file (GTK 3.24 loads `gtk-3.20/gtk.css` first; ship that as `gtk-3.0` and delete the split `@import` files), then `theme-normalize.py` (palette `remap`, `remap_rgb` for `rgba()` triples, `remap_regex` for targeted rewrites, e.g. selection), `theme-chrome.py`, `theme-lint.py`, `xfwm4-recolor.py` (grey ramp), `png-recolor.py <Theme> assets gtk-2.0 metacity-1` (hue-preserving, uses `tools/palettes/<Theme>.map`, run once on fresh files). The package scales the xfwm4 frame to the three tiers from whatever scale the repo holds (`_xfwm_src_scale`).
 
 New theme = new palette JSON, then `theme-normalize.py <Theme>` and `theme-lint.py <Theme>`.
 

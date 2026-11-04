@@ -1,0 +1,71 @@
+{
+  "_doc": "Dracula Dusk roles. base/fg/muted/overlay/crust come from the Dusk palette (linux-setup/linux-themes/custom-themes/dracula-dusk): background #272538, current line #423f5f, foreground #c8c5be, comment #878ea1, footer #211f2f. surface and edge are the two steps derived between base and overlay. Nothing may be darker than crust.",
+  "roles": {
+    "base": "#272538",
+    "surface": "#2e2c44",
+    "overlay": "#423f5f",
+    "edge": "#4d4a6b",
+    "fg": "#c8c5be",
+    "crust": "#211f2f",
+    "muted": "#878ea1"
+  },
+  "remap": {
+    "#1e1d2c": "crust",
+    "#1d1f27": "crust",
+    "#1a1d21": "crust",
+    "#1a1b23": "crust",
+    "#181820": "crust",
+    "#14171a": "crust",
+    "#0f0f14": "base",
+    "#0d0d11": "base",
+    "#08090c": "base",
+    "#040406": "base",
+    "#fefefe": "fg",
+    "#cfcfcd": "fg",
+    "#8b8c8e": "muted",
+    "#898b8c": "muted",
+    "#3e4153": "overlay",
+    "#2a2c39": "surface",
+    "#242530": "base",
+    "#242232": "base",
+    "#22232e": "crust",
+    "#505359": "edge",
+    "#ff2222": "#e17373",
+    "#50fa7a": "#73d68c",
+    "#ff9f39": "#eab781",
+    "#72bfd0": "#a1dce7"
+  },
+  "remap_regex": [
+    ["((?<![-\\w])color:\\s*)rgba\\(25[45],\\s*25[45],\\s*25[45]", "\\g<1>rgba(200,197,190"],
+    ["(@define-color \\w*selected_bg_color )rgba\\(189, 147, 249, 0\\.5\\)", "\\g<1>#454158"],
+    ["(background(?:-color)?:\\s*)rgba\\((?:189, 147, 249|193,166,229),\\s*0\\.5\\)", "\\g<1>#454158"]
+  ],
+  "remap_rgb": {
+    "189,147,249": "193,166,229",
+    "174,123,248": "205,185,234",
+    "159,99,246": "169,140,210",
+    "233,219,253": "220,205,240",
+    "248,248,242": "200,197,190",
+    "255,34,34": "225,115,115",
+    "40,42,54": "39,37,56",
+    "51,53,69": "66,63,95",
+    "30,31,41": "33,31,47",
+    "26,27,35": "33,31,47",
+    "25,26,34": "33,31,47",
+    "20,23,26": "33,31,47",
+    "8,9,12": "33,31,47",
+    "3,4,5": "33,31,47",
+    "43,46,49": "46,44,68",
+    "47,54,61": "46,44,68",
+    "33,38,43": "33,31,47"
+  },
+  "drop_rules": [],
+  "chrome": {
+    "titlebar": "base",
+    "menubar": "base",
+    "toolbar": "surface",
+    "statusbar": "surface",
+    "window": "base",
+    "sidebar": "surface"
+  }
+}

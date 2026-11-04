@@ -11,13 +11,18 @@
 #                       OB-Rosepine-Dark-Moon was derived from this gtk.css.
 #   Everforest-Dark     Angel's variant, 75 files apart from the archcraft source
 #                       (cinnamon.css, gnome-shell assets, checkbox/toggle SVGs)
+#   Dracula-Dusk        Dracula (MIT, github.com/dracula/gtk) recoloured with the Dracula Dusk
+#                       palette: lower chroma, warm dim foreground, soft selection #454158. Built
+#                       from linux-setup/linux-themes/custom-themes/dracula-dusk (own project,
+#                       github.com/ansulev/dracula-dusk); the GTK3 CSS is the compiled gtk-3.20
+#                       file, shipped as gtk-3.0. Upstream Dracula stays owned by dracula-gtk-theme.
 #
 # The repo keeps each theme complete; the filter below runs at install time only.
 # Pruning the source would be irreversible — there is no other copy.
 
 pkgname=ansulev-gtk-themes
-pkgver=1.2
-pkgrel=6
+pkgver=1.3
+pkgrel=1
 pkgdesc="GTK themes — ANSULEV workspace"
 arch=('any')
 url="https://github.com/ansulev/ansulev-gtk-themes"
@@ -44,21 +49,24 @@ optdepends=('xfwm4: xfwm4 window decorations'
 # and openbox-3 (ansulev-openbox-themes owns that layer — Everforest-Dark's copy
 # is byte-identical to OB-Everforest-Dark's masks, header aside).
 # metacity-1 is kept deliberately against a future MATE switch.
-_drop=(cinnamon gnome-shell openbox-3)
+_drop=(cinnamon gnome-shell openbox-3 unity)
+# Scale the repo's xfwm4 frame is drawn at: 4K themes at 2x (68px bar), Dracula-Dusk at 1x (32px bar).
+_xfwm_src_scale() { case $1 in Dracula-Dusk) echo 1 ;; *) echo 2 ;; esac; }
 
 package() {
-	local _themesdir="$pkgdir"/usr/share/themes _theme _d
+	local _themesdir="$pkgdir"/usr/share/themes _theme _d _s
 	install -d "$_themesdir"
-	for _theme in Rosepine-Dark-Moon Everforest-Dark; do
+	for _theme in Rosepine-Dark-Moon Everforest-Dark Dracula-Dusk; do
 		cp -a "$startdir/$_theme" "$_themesdir/$_theme"
 		for _d in "${_drop[@]}"; do
 			rm -rf "${_themesdir:?}/$_theme/$_d"
 		done
-		# xfwm4 cannot scale at runtime. The repo holds the 4K (2x) frame; the base theme is 1x and
-		# -hdpi / -xhdpi sit beside it, the names autoscale-displays picks per display tier.
-		_ansulev_xfwm4 "$startdir/$_theme/xfwm4" "$_themesdir/$_theme" 0.5
-		_ansulev_xfwm4 "$startdir/$_theme/xfwm4" "$_themesdir/$_theme-hdpi" 0.75
-		_ansulev_xfwm4 "$startdir/$_theme/xfwm4" "$_themesdir/$_theme-xhdpi" 1
+		# xfwm4 cannot scale at runtime: the base theme is 1x, -hdpi (1.5x) and -xhdpi (2x) sit beside
+		# it, the names autoscale-displays picks per display tier. Factors are tier / source scale.
+		_s=$(_xfwm_src_scale "$_theme")
+		_ansulev_xfwm4 "$startdir/$_theme/xfwm4" "$_themesdir/$_theme" "$(awk -v s="$_s" 'BEGIN { print 1 / s }')"
+		_ansulev_xfwm4 "$startdir/$_theme/xfwm4" "$_themesdir/$_theme-hdpi" "$(awk -v s="$_s" 'BEGIN { print 1.5 / s }')"
+		_ansulev_xfwm4 "$startdir/$_theme/xfwm4" "$_themesdir/$_theme-xhdpi" "$(awk -v s="$_s" 'BEGIN { print 2 / s }')"
 	done
 	_orchis_gtk "$_themesdir/Orchis-Dark-Pro"
 	# xfwm4 cannot scale at runtime: one theme per scale, xfwm4's own -hdpi/-xhdpi naming.
@@ -125,11 +133,11 @@ _orchis_xfwm4() {
 	fi
 }
 
-# _ansulev_xfwm4 <src-xfwm4-dir> <dst-theme-dir> <scale>
-# The source frame is drawn at 2x (68px bar). PNGs are resized by <scale>; themerc pixel offsets
-# follow, rounded away from zero. A variant dir (no index.theme yet) gets a minimal one.
+# _ansulev_xfwm4 <src-xfwm4-dir> <dst-theme-dir> <factor>
+# PNGs are resized by <factor> (the repo frame is 2x or 1x, see _xfwm_src_scale); themerc pixel
+# offsets follow, rounded away from zero. A variant dir (no index.theme yet) gets a minimal one.
 _ansulev_xfwm4() {
-	local _src=$1 _dst=$2 _k=$3 _name=${2##*/} _pct
+	local _src=$1 _dst=$2 _k=$3 _name=${2##*/} _pct _h
 	_pct=$(awk -v k="$_k" 'BEGIN { printf "%g%%", k * 100 }')
 	install -d "$_dst/xfwm4"
 	cp -a "$_src"/. "$_dst/xfwm4"/
@@ -137,8 +145,9 @@ _ansulev_xfwm4() {
 		printf '[Desktop Entry]\nType=X-GNOME-Metatheme\nName=%s\nComment=xfwm4 only\n' "$_name" > "$_dst/index.theme"
 	[[ "$_k" == 1 ]] && return 0
 	magick mogrify -filter Lanczos -resize "$_pct" "$_dst"/xfwm4/*.png
-	K=$_k perl -pi -e 's/^((?:button_offset|button_spacing|title_horizontal_offset|shadow_delta_\w+))=(-?\d+)$/$1 . "=" . int($2*$ENV{K} + ($2 < 0 ? -0.5 : 0.5))/e' "$_dst"/xfwm4/themerc
-	if ! magick identify -format '%h\n' "$_dst"/xfwm4/title-1-active.png | grep -qx "$(awk -v k="$_k" 'BEGIN { printf "%d", 68 * k }')"; then
+	K=$_k perl -pi -e 's/^((?:button_offset|button_spacing|title_horizontal_offset|title_vertical_offset_\w+|shadow_delta_\w+))=(-?\d+)$/$1 . "=" . int($2*$ENV{K} + ($2 < 0 ? -0.5 : 0.5))/e' "$_dst"/xfwm4/themerc
+	_h=$(magick identify -format '%h' "$_src"/title-1-active.png)
+	if ! magick identify -format '%h\n' "$_dst"/xfwm4/title-1-active.png | grep -qx "$(awk -v h="$_h" -v k="$_k" 'BEGIN { printf "%d", h * k }')"; then
 		echo "$_name: xfwm4 title bar not scaled to ${_k}x" >&2; return 1
 	fi
 }
