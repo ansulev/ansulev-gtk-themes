@@ -22,7 +22,7 @@
     "titlebar": "crust",
     "menubar": "base",
     "toolbar": "surface",
-    "statusbar": "crust",
+    "statusbar": "surface",
     "window": "base",
     "sidebar": "surface"
   }
