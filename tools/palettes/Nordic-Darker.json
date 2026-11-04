@@ -1,0 +1,38 @@
+{
+  "_doc": "Nordic-Darker roles. Nord colours: nord0 #2e3440 surface, nord1 #3b4252 overlay, nord3 #4c566a edge, nord4 #d8dee9 fg, nord9 #81a1c1 muted. base #1f232b is the upstream 'darker' window background; crust #1b1f26 is one step below it (the lint floor, only used for inactive bars). Nothing may be darker than crust.",
+  "roles": {
+    "base": "#1f232b",
+    "surface": "#2e3440",
+    "overlay": "#3b4252",
+    "edge": "#4c566a",
+    "fg": "#d8dee9",
+    "crust": "#1b1f26",
+    "muted": "#81a1c1"
+  },
+  "remap": {
+    "#0a0b0e": "crust",
+    "#121519": "crust",
+    "#22262f": "base",
+    "#2a2f3a": "surface",
+    "#303643": "surface",
+    "#f1f1f1": "fg",
+    "#8a909e": "muted"
+  },
+  "remap_rgb": {
+    "35,40,49": "31,35,43",
+    "53,58,67": "46,52,64",
+    "61,69,85": "59,66,82"
+  },
+  "remap_regex": [
+    ["((?<![-\\w])color:\\s*)rgba\\(25[45],\\s*25[45],\\s*25[45]", "\\g<1>rgba(216,222,233"]
+  ],
+  "drop_rules": [],
+  "chrome": {
+    "titlebar": "base",
+    "menubar": "base",
+    "toolbar": "surface",
+    "statusbar": "surface",
+    "window": "base",
+    "sidebar": "surface"
+  }
+}

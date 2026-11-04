@@ -7,6 +7,7 @@ are owned by no package.
 |---|---|
 | `Rosepine-Dark-Moon` | prebuilt `Rosepine-BL-LB-Dark-Moon` from [Fausto-Korpsvart/Rose-Pine-GTK-Theme](https://github.com/Fausto-Korpsvart/Rose-Pine-GTK-Theme) (GPL-3.0); upstream archived 2025-10-23, maintained here |
 | `Everforest-Dark` | Angel's variant, 75 files apart from the archcraft source |
+| `Nordic-Darker` | [EliverLara/Nordic](https://github.com/EliverLara/Nordic) branch `darker` (GPL-3.0, last commit 2026-07-23) re-based on the palette roles: Nord surfaces, dimmer foreground `#d8dee9`, flat chrome ladder, recoloured xfwm4 at three tiers. Upstream Nordic is a separate theme |
 | `Dracula-Dusk` | [Dracula](https://github.com/dracula/gtk) (MIT) recoloured with the Dracula Dusk palette (`github.com/ansulev/dracula-dusk`): lower chroma, dim warm foreground `#c8c5be`, soft selection `#454158`. Upstream Dracula stays with `dracula-gtk-theme` |
 
 Both were live-only under `~/.themes` until 2026-08-15, which made them one

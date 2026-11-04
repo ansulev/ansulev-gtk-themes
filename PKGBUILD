@@ -11,6 +11,9 @@
 #                       OB-Rosepine-Dark-Moon was derived from this gtk.css.
 #   Everforest-Dark     Angel's variant, 75 files apart from the archcraft source
 #                       (cinnamon.css, gnome-shell assets, checkbox/toggle SVGs)
+#   Nordic-Darker       EliverLara/Nordic, branch `darker` (GPL-3.0, active, last commit 2026-07-23),
+#                       re-based on the palette roles: dimmer foreground, flat chrome ladder, xfwm4
+#                       recoloured and scaled to three tiers. Upstream Nordic is a separate theme.
 #   Dracula-Dusk        Dracula (MIT, github.com/dracula/gtk) recoloured with the Dracula Dusk
 #                       palette: lower chroma, warm dim foreground, soft selection #454158. Built
 #                       from linux-setup/linux-themes/custom-themes/dracula-dusk (own project,
@@ -21,7 +24,7 @@
 # Pruning the source would be irreversible — there is no other copy.
 
 pkgname=ansulev-gtk-themes
-pkgver=1.3
+pkgver=1.4
 pkgrel=1
 pkgdesc="GTK themes — ANSULEV workspace"
 arch=('any')
@@ -51,16 +54,18 @@ optdepends=('xfwm4: xfwm4 window decorations'
 # metacity-1 is kept deliberately against a future MATE switch.
 _drop=(cinnamon gnome-shell openbox-3 unity)
 # Scale the repo's xfwm4 frame is drawn at: 4K themes at 2x (68px bar), Dracula-Dusk at 1x (32px bar).
-_xfwm_src_scale() { case $1 in Dracula-Dusk) echo 1 ;; *) echo 2 ;; esac; }
+_xfwm_src_scale() { case $1 in Dracula-Dusk | Nordic-Darker) echo 1 ;; *) echo 2 ;; esac; }
 
 package() {
 	local _themesdir="$pkgdir"/usr/share/themes _theme _d _s
 	install -d "$_themesdir"
-	for _theme in Rosepine-Dark-Moon Everforest-Dark Dracula-Dusk; do
+	for _theme in Rosepine-Dark-Moon Everforest-Dark Dracula-Dusk Nordic-Darker; do
 		cp -a "$startdir/$_theme" "$_themesdir/$_theme"
 		for _d in "${_drop[@]}"; do
 			rm -rf "${_themesdir:?}/$_theme/$_d"
 		done
+		# Upstream Nordic keeps its SCSS sources next to the compiled CSS; nothing loads them.
+		find "$_themesdir/$_theme" -name '*.scss' -delete
 		# xfwm4 cannot scale at runtime: the base theme is 1x, -hdpi (1.5x) and -xhdpi (2x) sit beside
 		# it, the names autoscale-displays picks per display tier. Factors are tier / source scale.
 		_s=$(_xfwm_src_scale "$_theme")
