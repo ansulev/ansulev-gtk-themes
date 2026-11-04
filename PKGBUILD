@@ -17,7 +17,7 @@
 
 pkgname=ansulev-gtk-themes
 pkgver=1.2
-pkgrel=5
+pkgrel=6
 pkgdesc="GTK themes — ANSULEV workspace"
 arch=('any')
 url="https://github.com/ansulev/ansulev-gtk-themes"
@@ -54,6 +54,11 @@ package() {
 		for _d in "${_drop[@]}"; do
 			rm -rf "${_themesdir:?}/$_theme/$_d"
 		done
+		# xfwm4 cannot scale at runtime. The repo holds the 4K (2x) frame; the base theme is 1x and
+		# -hdpi / -xhdpi sit beside it, the names autoscale-displays picks per display tier.
+		_ansulev_xfwm4 "$startdir/$_theme/xfwm4" "$_themesdir/$_theme" 0.5
+		_ansulev_xfwm4 "$startdir/$_theme/xfwm4" "$_themesdir/$_theme-hdpi" 0.75
+		_ansulev_xfwm4 "$startdir/$_theme/xfwm4" "$_themesdir/$_theme-xhdpi" 1
 	done
 	_orchis_gtk "$_themesdir/Orchis-Dark-Pro"
 	# xfwm4 cannot scale at runtime: one theme per scale, xfwm4's own -hdpi/-xhdpi naming.
@@ -117,5 +122,23 @@ _orchis_xfwm4() {
 	fi
 	if grep -l 'r="2"' "$_dst"/xfwm4/menu-*.svg >/dev/null; then
 		echo "$_name: menu dot not enlarged" >&2; return 1
+	fi
+}
+
+# _ansulev_xfwm4 <src-xfwm4-dir> <dst-theme-dir> <scale>
+# The source frame is drawn at 2x (68px bar). PNGs are resized by <scale>; themerc pixel offsets
+# follow, rounded away from zero. A variant dir (no index.theme yet) gets a minimal one.
+_ansulev_xfwm4() {
+	local _src=$1 _dst=$2 _k=$3 _name=${2##*/} _pct
+	_pct=$(awk -v k="$_k" 'BEGIN { printf "%g%%", k * 100 }')
+	install -d "$_dst/xfwm4"
+	cp -a "$_src"/. "$_dst/xfwm4"/
+	[[ -f "$_dst/index.theme" ]] ||
+		printf '[Desktop Entry]\nType=X-GNOME-Metatheme\nName=%s\nComment=xfwm4 only\n' "$_name" > "$_dst/index.theme"
+	[[ "$_k" == 1 ]] && return 0
+	magick mogrify -filter Lanczos -resize "$_pct" "$_dst"/xfwm4/*.png
+	K=$_k perl -pi -e 's/^((?:button_offset|button_spacing|title_horizontal_offset|shadow_delta_\w+))=(-?\d+)$/$1 . "=" . int($2*$ENV{K} + ($2 < 0 ? -0.5 : 0.5))/e' "$_dst"/xfwm4/themerc
+	if ! magick identify -format '%h\n' "$_dst"/xfwm4/title-1-active.png | grep -qx "$(awk -v k="$_k" 'BEGIN { printf "%d", 68 * k }')"; then
+		echo "$_name: xfwm4 title bar not scaled to ${_k}x" >&2; return 1
 	fi
 }

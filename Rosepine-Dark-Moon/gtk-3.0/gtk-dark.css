@@ -8710,7 +8710,7 @@ treeview.view:selected:backdrop {
    Titlebar and statusbar bookend the window; menubar, toolbar, window and content
    are four different steps. A colour step separates neighbouring bars, so they get no border line; only the titlebar (bottom) and statusbar (top) carry one 1px #44415a line against the window. */
 .titlebar, headerbar, .titlebar:backdrop, headerbar:backdrop {
-  background-color: #191726;
+  background-color: #232136;
   box-shadow: inset 0 -1px #44415a;
   border-color: #44415a;
 }

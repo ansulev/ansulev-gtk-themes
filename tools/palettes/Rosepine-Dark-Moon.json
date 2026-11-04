@@ -19,7 +19,7 @@
     "filechooser treeview.view header > button"
   ],
   "chrome": {
-    "titlebar": "crust",
+    "titlebar": "base",
     "menubar": "base",
     "toolbar": "surface",
     "statusbar": "surface",

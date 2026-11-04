@@ -53,9 +53,11 @@ One role palette per theme in `tools/palettes/<theme>.json` is the source of tru
 2. **Floor.** Nothing is darker than the darkest role. No stray blacks.
 3. **Base rule wins.** A widget has one rule; component-specific overrides that only repaint it are dropped (`drop_rules`), not stacked.
 4. **Upstream outliers are remapped**, never patched per window (`remap`).
-5. **Chrome ladder.** Titlebar and statusbar are the darkest step (`crust`); menubar, toolbar, window and content are each a different step; a colour step separates neighbouring bars, so they get no border line (only titlebar bottom and statusbar top carry one 1px `edge` line); no rounded frames or pale outlines on notebooks/pathbars. Defined once per theme in the palette `chrome` key, rendered by `tools/theme-chrome.py` into a generated block at the end of the CSS.
+5. **Chrome ladder.** Nothing is darker than `base`: titlebar = `base` (the same colour as the xfwm4 active bar), statusbar = `surface`; menubar, toolbar, window and content are each a different step; a colour step separates neighbouring bars, so they get no border line (only titlebar bottom and statusbar top carry one 1px `edge` line); no rounded frames or pale outlines on notebooks/pathbars. Defined once per theme in the palette `chrome` key, rendered by `tools/theme-chrome.py` into a generated block at the end of the CSS.
 6. **Look before you ship.** `python3 tools/render-filechooser.py <Theme> /tmp/x.png` renders the working-tree theme (file chooser + menubar/toolbar/tabs/statusbar demo); read the PNG after every change.
 7. Gate: `python3 -I tools/theme-lint.py <Theme>` must exit 0 before any release.
+
+8. **xfwm4 per display tier.** The repo holds the 4K (2x, 68px bar) frame, recoloured onto the palette by `python3 -I tools/xfwm4-recolor.py <Theme>` (gradient map by luminance; palette colours map to themselves). `package()` ships `<Theme>` (1x), `<Theme>-hdpi` (1.5x) and `<Theme>-xhdpi` (2x), the names `autoscale-displays` switches between. Decoration: leave `GTK_CSD` unset, since on gtk3-classic `GTK_CSD=0` makes apps draw their own headerbar.
 
 New theme = new palette JSON, then `theme-normalize.py <Theme>` and `theme-lint.py <Theme>`.
 
