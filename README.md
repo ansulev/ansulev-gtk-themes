@@ -9,6 +9,8 @@ are owned by no package.
 | `Everforest-Dark` | Angel's variant, 75 files apart from the archcraft source |
 | `Nordic-Darker` | [EliverLara/Nordic](https://github.com/EliverLara/Nordic) branch `darker` (GPL-3.0, last commit 2026-07-23) re-based on the palette roles: Nord surfaces, dimmer foreground `#d8dee9`, flat chrome ladder, recoloured xfwm4 at three tiers. Upstream Nordic is a separate theme |
 | `Dracula-Dusk` | [Dracula](https://github.com/dracula/gtk) (MIT) recoloured with the Dracula Dusk palette (`github.com/ansulev/dracula-dusk`): lower chroma, dim warm foreground `#c8c5be`, soft selection `#454158`. Upstream Dracula stays with `dracula-gtk-theme` |
+| `Cat-Frappe-Blue` | [catppuccin/gtk](https://github.com/catppuccin/gtk) final release (GPL-3.0, archived 2024-06-02), Frappé + blue, the daytime/long-session pick: text/base 8.1:1 (Mocha 11.3:1). Latte-white `#eff1f5` text mapped to Frappé text `#c6d0f5`, mantle lifted to `surface`, gtk-2.0 and xfwm4 ported from Rosepine-Dark-Moon (`xfwm4-recolor.py <Theme> Rosepine-Dark-Moon`, `png-recolor.py`) |
+| `Cat-Machi-Lavender` | same source, Macchiato + lavender, the evening pick: text/base 9.9:1, a low-chroma accent kept apart from Rosepine's iris and Dracula-Dusk's purple |
 
 Both were live-only under `~/.themes` until 2026-08-15, which made them one
 `rm -rf` from gone. This repo is now their source of truth.

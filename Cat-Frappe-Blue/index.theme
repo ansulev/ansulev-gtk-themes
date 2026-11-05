@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Cat-Frappe-Blue
+Comment=Catppuccin Frappe (blue accent), text on Frappe text #c6d0f5, chrome ladder, xfwm4 tiers
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Cat-Frappe-Blue
+MetacityTheme=Cat-Frappe-Blue
+IconTheme=Papirus-Dark
+ButtonLayout=:minimize,maximize,close

@@ -1,0 +1,40 @@
+{
+  "_doc": "Cat-Machi-Lavender roles = Catppuccin Macchiato tokens: base, surface0 surface, surface1 overlay, surface2 edge, text fg, crust, subtext0 muted. Upstream paints text in Latte #eff1f5 (13.0:1 on base); it is mapped to Macchiato text #cad3f5 (9.9:1). Mantle #1e2030 (darker than base) moves up to surface, so nothing chrome is darker than base. Accent lavender #b7bdf8 untouched.",
+  "roles": {
+    "base": "#24273a",
+    "surface": "#363a4f",
+    "overlay": "#494d64",
+    "edge": "#5b6078",
+    "fg": "#cad3f5",
+    "crust": "#181926",
+    "muted": "#a5adcb"
+  },
+  "remap": {
+    "#eff1f5": "fg",
+    "#1e2030": "surface",
+    "#1a1c2a": "crust",
+    "#10121b": "crust",
+    "#12131d": "crust",
+    "#202020": "crust",
+    "#1e1e1e": "crust"
+  },
+  "remap_rgb": {
+    "239,241,245": "202,211,245",
+    "18,19,29": "24,25,38"
+  },
+  "remap_regex": [
+    [
+      "((?<![-\\w])color:\\s*)rgba?\\(255,\\s*255,\\s*255",
+      "\\g<1>rgba(202,211,245"
+    ]
+  ],
+  "drop_rules": [],
+  "chrome": {
+    "titlebar": "base",
+    "menubar": "base",
+    "toolbar": "surface",
+    "statusbar": "surface",
+    "window": "base",
+    "sidebar": "surface"
+  }
+}

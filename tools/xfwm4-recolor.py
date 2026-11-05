@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Recolour a theme's xfwm4 PNGs and themerc onto its palette roles.
 
-Usage: xfwm4-recolor.py <theme-dir>
+Usage: xfwm4-recolor.py <theme-dir> [<source-theme>]
+With <source-theme>, the frame was copied from a theme already on its own ramp (e.g.
+Rosepine-Dark-Moon): each pixel keeps its position on the source ramp, so source base
+becomes target base, source fg becomes target fg (role for role, not by raw luminance).
 Gradient map: each pixel's luminance picks a colour on the ramp
 crust < base < surface < overlay < edge < muted < fg (sorted by luminance, roles from
 tools/palettes/<theme>.json). Palette colours map to themselves, so a second run changes
@@ -44,6 +47,18 @@ def _map_luma(ramp: list[tuple[float, tuple[int, int, int]]], lum: float) -> tup
     return ramp[-1][1]
 
 
+def _remap_luma(src: list[tuple[float, tuple[int, int, int]]], dst: list[tuple[float, tuple[int, int, int]]],
+                lum: float) -> float:
+    """Move a luminance from its position on the source ramp to the same position on the target ramp."""
+    if lum <= src[0][0]:
+        return dst[0][0]
+    for i, ((l0, _), (l1, _)) in enumerate(zip(src, src[1:])):
+        if lum <= l1:
+            t = (lum - l0) / (l1 - l0) if l1 > l0 else 0.0
+            return dst[i][0] + (dst[i + 1][0] - dst[i][0]) * t
+    return dst[-1][0]
+
+
 def _snap(ramp: list[tuple[float, tuple[int, int, int]]], rgb: tuple[int, int, int]) -> tuple[int, int, int]:
     def dist(stop: tuple[int, int, int]) -> int:
         return max(abs(a - b) for a, b in zip(rgb, stop))
@@ -52,13 +67,16 @@ def _snap(ramp: list[tuple[float, tuple[int, int, int]]], rgb: tuple[int, int, i
     return nearest if dist(nearest) <= SNAP_TOLERANCE else rgb
 
 
-def _recolor_png(path: Path, ramp: list[tuple[float, tuple[int, int, int]]]) -> None:
+def _recolor_png(path: Path, ramp: list[tuple[float, tuple[int, int, int]]],
+                 src: list[tuple[float, tuple[int, int, int]]] | None = None) -> None:
     img = Image.open(path).convert("RGBA")
     cache: dict[tuple[int, int, int], tuple[int, int, int]] = {}
-    pixels = [
-        (*cache.setdefault(px[:3], _snap(ramp, _map_luma(ramp, _luma(px)))), px[3])
-        for px in img.get_flattened_data()
-    ]
+
+    def convert(rgb: tuple[int, ...]) -> tuple[int, int, int]:
+        lum = _luma(rgb) if src is None else _remap_luma(src, ramp, _luma(rgb))
+        return _snap(ramp, _map_luma(ramp, lum))
+
+    pixels = [(*cache.setdefault(px[:3], convert(px)), px[3]) for px in img.get_flattened_data()]
     img.putdata(pixels)
     img.save(path)
 
@@ -76,18 +94,23 @@ def _recolor_themerc(path: Path, roles: dict[str, str]) -> None:
     path.write_text(text)
 
 
-def main(theme: str) -> None:
+def _load_ramp(theme: str) -> tuple[dict[str, str], list[tuple[float, tuple[int, int, int]]]]:
     roles = json.loads((ROOT / "palettes" / f"{theme}.json").read_text())["roles"]
-    ramp = _build_ramp(roles)
+    return roles, _build_ramp(roles)
+
+
+def main(theme: str, source: str | None) -> None:
+    roles, ramp = _load_ramp(theme)
+    src = _load_ramp(source)[1] if source else None
     xfwm = ROOT.parent / theme / "xfwm4"
     pngs = sorted(xfwm.glob("*.png"))
     for png in pngs:
-        _recolor_png(png, ramp)
+        _recolor_png(png, ramp, src)
     _recolor_themerc(xfwm / "themerc", roles)
-    print(f"{theme}/xfwm4: {len(pngs)} PNGs + themerc recoloured")
+    print(f"{theme}/xfwm4: {len(pngs)} PNGs + themerc recoloured" + (f" (from {source} ramp)" if source else ""))
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) == 3 else None)

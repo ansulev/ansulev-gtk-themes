@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Cat-Machi-Lavender
+Comment=Catppuccin Macchiato (lavender accent), text on Macchiato text #cad3f5, chrome ladder, xfwm4 tiers
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Cat-Machi-Lavender
+MetacityTheme=Cat-Machi-Lavender
+IconTheme=Papirus-Dark
+ButtonLayout=:minimize,maximize,close

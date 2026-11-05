@@ -1,0 +1,40 @@
+{
+  "_doc": "Cat-Frappe-Blue roles = Catppuccin Frappe tokens: base, surface0 surface, surface1 overlay, surface2 edge, text fg, crust, subtext0 muted. Upstream paints text in Latte #eff1f5 (10.9:1 on base); it is mapped to Frappe text #c6d0f5 (8.1:1). Mantle #292c3c (darker than base) moves up to surface, so nothing chrome is darker than base. Accent blue #8caaee untouched.",
+  "roles": {
+    "base": "#303446",
+    "surface": "#414559",
+    "overlay": "#51576d",
+    "edge": "#626880",
+    "fg": "#c6d0f5",
+    "crust": "#232634",
+    "muted": "#a5adce"
+  },
+  "remap": {
+    "#eff1f5": "fg",
+    "#292c3c": "surface",
+    "#262937": "crust",
+    "#1b1e28": "crust",
+    "#1d1f2b": "crust",
+    "#202020": "crust",
+    "#1e1e1e": "crust"
+  },
+  "remap_rgb": {
+    "239,241,245": "198,208,245",
+    "29,31,43": "35,38,52"
+  },
+  "remap_regex": [
+    [
+      "((?<![-\\w])color:\\s*)rgba?\\(255,\\s*255,\\s*255",
+      "\\g<1>rgba(198,208,245"
+    ]
+  ],
+  "drop_rules": [],
+  "chrome": {
+    "titlebar": "base",
+    "menubar": "base",
+    "toolbar": "surface",
+    "statusbar": "surface",
+    "window": "base",
+    "sidebar": "surface"
+  }
+}

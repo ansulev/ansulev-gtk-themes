@@ -19,12 +19,16 @@
 #                       from linux-setup/linux-themes/custom-themes/dracula-dusk (own project,
 #                       github.com/ansulev/dracula-dusk); the GTK3 CSS is the compiled gtk-3.20
 #                       file, shipped as gtk-3.0. Upstream Dracula stays owned by dracula-gtk-theme.
+#   Cat-Frappe-Blue     catppuccin/gtk final release (GPL-3.0, archived upstream 2024-06-02):
+#   Cat-Machi-Lavender  Frappe+blue (day) and Macchiato+lavender (evening). Latte-white text mapped
+#                       to the flavour's text, mantle lifted to surface, gtk-2.0 and xfwm4 ported
+#                       from Rosepine-Dark-Moon onto the Catppuccin roles.
 #
 # The repo keeps each theme complete; the filter below runs at install time only.
 # Pruning the source would be irreversible — there is no other copy.
 
 pkgname=ansulev-gtk-themes
-pkgver=1.4
+pkgver=1.5
 pkgrel=1
 pkgdesc="GTK themes — ANSULEV workspace"
 arch=('any')
@@ -59,7 +63,7 @@ _xfwm_src_scale() { case $1 in Dracula-Dusk | Nordic-Darker) echo 1 ;; *) echo 2
 package() {
 	local _themesdir="$pkgdir"/usr/share/themes _theme _d _s
 	install -d "$_themesdir"
-	for _theme in Rosepine-Dark-Moon Everforest-Dark Dracula-Dusk Nordic-Darker; do
+	for _theme in Rosepine-Dark-Moon Everforest-Dark Dracula-Dusk Nordic-Darker Cat-Frappe-Blue Cat-Machi-Lavender; do
 		cp -a "$startdir/$_theme" "$_themesdir/$_theme"
 		for _d in "${_drop[@]}"; do
 			rm -rf "${_themesdir:?}/$_theme/$_d"
