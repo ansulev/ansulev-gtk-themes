@@ -25,5 +25,6 @@
     "statusbar": "crust",
     "window": "base",
     "sidebar": "surface"
-  }
+  },
+  "accent": "#7fbbb3"
 }

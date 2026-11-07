@@ -65,7 +65,25 @@ One role palette per theme in `tools/palettes/<theme>.json` is the source of tru
 
 9. **Porting an upstream theme** (Dracula-Dusk is the pattern): copy the installed upstream, patch hex with the project's map (`dracula-dusk.sh`), make `gtk-3.0/gtk.css` the single compiled file (GTK 3.24 loads `gtk-3.20/gtk.css` first; ship that as `gtk-3.0` and delete the split `@import` files), then `theme-normalize.py` (palette `remap`, `remap_rgb` for `rgba()` triples, `remap_regex` for targeted rewrites, e.g. selection), `theme-chrome.py`, `theme-lint.py`, `xfwm4-recolor.py` (grey ramp), `png-recolor.py <Theme> assets gtk-2.0 metacity-1` (hue-preserving, uses `tools/palettes/<Theme>.map`, run once on fresh files). The package scales the xfwm4 frame to the three tiers from whatever scale the repo holds (`_xfwm_src_scale`).
 
-New theme = new palette JSON, then `theme-normalize.py <Theme>` and `theme-lint.py <Theme>`.
+10. **GTK2 and Qt follow GTK3.** `python3 -I tools/theme-colors.py <Theme>` writes the theme's `gtk-2.0/gtkrc` `gtk-color-scheme` values and `qt/qt5ct/<Theme>.conf` + `qt/qt6ct/<Theme>.conf` from one source: palette roles and `chrome`, the palette `accent` (checked check/radio/switch, measured from the GTK3 assets) and the GTK3 `@define-color` selection and `:link`/`:visited` colours. `--check` exits 1 on drift; run it in the release gate. The package installs the schemes to `/usr/share/qt{5,6}ct/colors/`.
+
+New theme = new palette JSON (with `accent`), then `theme-normalize.py <Theme>`, `theme-colors.py <Theme>` and `theme-lint.py <Theme>`.
+
+## Qt (qt5ct / qt6ct)
+
+Qt draws with **Fusion** plus the theme's generated colour scheme. The GTK2 bridge (`gtk2` from qt5-styleplugins, `qt6gtk2`) is not used. It takes GTK2 widget sizes in device pixels at `Xft.dpi` 192, and Qt then scales them again. Measured on 2026-11-06 with Qt 6.12, `qt6gtk2` 0.7 and the same Sans 12 font: menu rows were 50 px under the bridge and 28 px under Fusion, and button icons sat above the label. XSETTINGS overrides any gtkrc dpi or font fix, and `qt6gtk2` upstream has been archived since 2024-09-26.
+
+`~/.config/qt5ct/qt5ct.conf` and `qt6ct/qt6ct.conf` hold:
+
+```ini
+color_scheme_path=/usr/share/qt6ct/colors/Rosepine-Dark-Moon.conf   ; qt5ct: /usr/share/qt5ct/...
+custom_palette=true
+style=Fusion
+standard_dialogs=gtk3      ; Qt file dialogs are the real GTK3 chooser
+buttonbox_layout=3         ; GNOME order, as GTK
+```
+
+`theme-switch --gtk <Theme>` also switches qt5ct/qt6ct to `/usr/share/qt{5,6}ct/colors/<Theme>.conf` when it exists.
 
 ## Build
 

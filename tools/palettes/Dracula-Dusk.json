@@ -67,5 +67,6 @@
     "statusbar": "surface",
     "window": "base",
     "sidebar": "surface"
-  }
+  },
+  "accent": "#73d68c"
 }
