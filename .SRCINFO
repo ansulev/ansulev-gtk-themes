@@ -1,7 +1,7 @@
 pkgbase = ansulev-gtk-themes
 	pkgdesc = GTK themes — ANSULEV workspace
 	pkgver = 1.7
-	pkgrel = 1
+	pkgrel = 4
 	url = https://github.com/ansulev/ansulev-gtk-themes
 	arch = any
 	license = GPL3
@@ -12,7 +12,6 @@ pkgbase = ansulev-gtk-themes
 	optdepends = xfwm4: xfwm4 window decorations
 	optdepends = plank: plank dock theme
 	optdepends = marco: metacity-1 decorations, for a MATE session
-	optdepends = papirus-folders: hook keeps Papirus-Dark folders violet (picked in 1.2 for the former Rosepine-Dark-Moon)
 	optdepends = qt5ct: Qt5 apps take the matching colour scheme (style=Fusion)
 	optdepends = qt6ct: Qt6 apps take the matching colour scheme (style=Fusion)
 	options = !strip

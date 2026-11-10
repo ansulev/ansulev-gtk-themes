@@ -64,7 +64,9 @@ standard_dialogs=gtk3      ; Qt file dialogs are the real GTK3 chooser
 buttonbox_layout=3         ; GNOME order, as GTK
 ```
 
-`theme-switch --gtk <Theme>` also switches qt5ct/qt6ct to `/usr/share/qt{5,6}ct/colors/<Theme>.conf` when it exists.
+Fusion paints menus from Window, not from any palette role, so each theme also ships `/usr/share/qt{5,6}ct/qss/<Theme>.qss` with its GTK3 `menu` background and `menu menuitem:hover` colour (`stylesheets=` in the qtct config; row heights unchanged). A theme whose GTK3 rows select in another colour than `theme_selected_bg_color` names that rule in its palette (`qt_selection_rule`; Orchis: grey `treeview.view:selected` rows, blue text selection), since Qt has one Highlight for menus, lists and text.
+
+`theme-switch --gtk <Theme>` also switches qt5ct/qt6ct to `/usr/share/qt{5,6}ct/colors/<Theme>.conf` when it exists, and `stylesheets=` to the theme's qss (cleared for a theme without one).
 
 ## Build
 

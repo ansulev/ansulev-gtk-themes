@@ -31,7 +31,7 @@
 
 pkgname=ansulev-gtk-themes
 pkgver=1.7
-pkgrel=1
+pkgrel=4
 pkgdesc="GTK themes — ANSULEV workspace"
 arch=('any')
 url="https://github.com/ansulev/ansulev-gtk-themes"
@@ -52,7 +52,6 @@ makedepends=('orchis-theme' 'perl' 'imagemagick' 'python')
 optdepends=('xfwm4: xfwm4 window decorations'
             'plank: plank dock theme'
             'marco: metacity-1 decorations, for a MATE session'
-            'papirus-folders: hook keeps Papirus-Dark folders violet (picked in 1.2 for the former Rosepine-Dark-Moon)'
             'qt5ct: Qt5 apps take the matching colour scheme (style=Fusion)'
             'qt6ct: Qt6 apps take the matching colour scheme (style=Fusion)')
 
@@ -91,8 +90,9 @@ package() {
 		 Cat-Frappe-Blue Cat-Machi-Lavender Orchis-Dark-Pro
 	install -Dm644 -t "$pkgdir"/usr/share/qt5ct/colors "$startdir"/qt/qt5ct/*.conf
 	install -Dm644 -t "$pkgdir"/usr/share/qt6ct/colors "$startdir"/qt/qt6ct/*.conf
-	install -Dm644 "$startdir"/papirus-folders-violet.hook \
-		"$pkgdir"/usr/share/libalpm/hooks/90-ansulev-papirus-folders.hook
+	# Menu colours Fusion cannot take from the palette (see tools/theme-colors.py), one qss per theme.
+	install -Dm644 -t "$pkgdir"/usr/share/qt5ct/qss "$startdir"/qt/qss/*.qss
+	install -Dm644 -t "$pkgdir"/usr/share/qt6ct/qss "$startdir"/qt/qss/*.qss
 	find "$_themesdir" -type d -exec chmod 755 {} +
 	find "$_themesdir" -type f -exec chmod 644 {} +
 }
