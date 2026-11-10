@@ -30,29 +30,31 @@
 # Pruning the source would be irreversible — there is no other copy.
 
 pkgname=ansulev-gtk-themes
-pkgver=1.9
+pkgver=1.10
 pkgrel=1
 pkgdesc="GTK themes — ANSULEV workspace"
 arch=('any')
 url="https://github.com/ansulev/ansulev-gtk-themes"
 license=('GPL3')
 options=(!strip !emptydirs)
-# Orchis-Dark-Pro is generated from the installed orchis-theme at build time, so an
-# Orchis update reaches it with a rebuild. Two fixes over Arch's orchis-theme 2026_07_07:
+# Orchis-Dark-Pro's GTK 2/3/4 is upstream Orchis built here as its grey variant (install.sh -t grey
+# -c dark -s compact --tweaks submenu primary): accent $grey-200 #DDDDDD with dark text on it, and
+# check/radio on the accent instead of the green success colour (that is what `primary` does, GTK2
+# PNGs included). Same tag and checksum as Arch's orchis-theme 2026_07_07, whose package still
+# supplies xfwm4 (no accent there). Fixes over upstream:
 #  1. xfwm4: the -hdpi/-xhdpi variants scale their frame XPMs but ship the 36 button SVGs as
 #     byte-identical 1x copies (34x36), so on a HiDPI panel the title bar grows and the
 #     buttons do not. Each <svg> width/height is scaled (1.5x / 2x), viewBox kept: same
 #     vector, crisp. The menu dot goes r=2 -> 3 / 4, matching the close/max/min glyphs.
 #     Three themes: Orchis-Dark-Pro (GTK + 1x xfwm4), -hdpi and -xhdpi (xfwm4 only).
-#  2. GTK: checked/indeterminate check + radio use the green success colour #81C995 — they
-#     read as "OK", not "on". They take the accent #3281EA instead, which is what upstream's
-#     --tweaks primary does; real success states (entry.success, levelbar full) stay green.
-#     GTK2 gets the same change on its check/radio PNGs.
-#  3. openbox-3 / labwc: upstream ships none. orchis/openbox-3/themerc (colours measured from the
+#  2. openbox-3 / labwc: upstream ships none. orchis/openbox-3/themerc (colours measured from the
 #     GTK3 + xfwm4 theme) goes inside the GTK theme, so one name serves GTK, xfwm4, openbox and labwc.
 #     Masks are rendered from the Orchis xfwm4 button SVGs per tier: 1x in Orchis-Dark-Pro (labwc
 #     scales on Wayland), 1.5x / 2x in -hdpi / -xhdpi for openbox on X11.
-makedepends=('orchis-theme' 'perl' 'imagemagick' 'python')
+_orchis_tag=2026-07-07
+source=("orchis-theme-$_orchis_tag.tar.gz::https://github.com/vinceliuice/orchis-theme/archive/refs/tags/$_orchis_tag.tar.gz")
+sha256sums=('a977ecfeb13a7e68a40393dfed1b578864dfb968ff21b9eceda83ffbef9e460f')
+makedepends=('orchis-theme' 'sassc' 'perl' 'imagemagick' 'python')
 optdepends=('xfwm4: xfwm4 window decorations'
             'plank: plank dock theme'
             'marco: metacity-1 decorations, for a MATE session'
@@ -66,6 +68,15 @@ optdepends=('xfwm4: xfwm4 window decorations'
 _drop=(cinnamon gnome-shell openbox-3 unity)
 # Scale the repo's xfwm4 frame is drawn at: 4K themes at 2x (68px bar), Dracula-Dusk at 1x (32px bar).
 _xfwm_src_scale() { case $1 in Dracula-Dusk | Nordic-Darker) echo 1 ;; *) echo 2 ;; esac; }
+
+# Upstream's grey variant; tools/theme-colors.py reads the same build (ORCHIS_GREY, default ./src).
+build() {
+	cd "$srcdir/Orchis-theme-$_orchis_tag"
+	rm -rf "$srcdir/orchis-grey" && install -d "$srcdir/orchis-grey"
+	./install.sh -d "$srcdir/orchis-grey" -t grey -c dark -s compact --tweaks submenu primary >/dev/null
+	[[ -f "$srcdir/orchis-grey/Orchis-Grey-Dark-Compact/gtk-3.0/gtk.css" ]] || {
+		echo "Orchis grey build missing" >&2; return 1; }
+}
 
 package() {
 	local _themesdir="$pkgdir"/usr/share/themes _theme _d _s
@@ -93,7 +104,7 @@ package() {
 	_orchis_openbox "$_themesdir/Orchis-Dark-Pro"       1
 	_orchis_openbox "$_themesdir/Orchis-Dark-Pro-hdpi"  1.5
 	_orchis_openbox "$_themesdir/Orchis-Dark-Pro-xhdpi" 2
-	python3 -I "$startdir"/tools/theme-colors.py --check Everforest-Dark Dracula-Dusk Nordic-Darker \
+	ORCHIS_GREY="$srcdir/orchis-grey/Orchis-Grey-Dark-Compact" python3 -I "$startdir"/tools/theme-colors.py --check Everforest-Dark Dracula-Dusk Nordic-Darker \
 		 Cat-Frappe-Blue Cat-Machi-Lavender Orchis-Dark-Pro
 	install -Dm644 -t "$pkgdir"/usr/share/qt5ct/colors "$startdir"/qt/qt5ct/*.conf
 	install -Dm644 -t "$pkgdir"/usr/share/qt6ct/colors "$startdir"/qt/qt6ct/*.conf
@@ -109,34 +120,15 @@ package() {
 	find "$_themesdir" -type f -exec chmod 644 {} +
 }
 
-# GTK 2/3/4 from Orchis-Dark-Compact (tighter padding; its xfwm4 is identical to Orchis-Dark's);
-# checked check/radio recoloured from success green to accent.
+# GTK 2/3/4 from the grey compact build (tighter padding); check/radio on the accent via --tweaks primary.
 _orchis_gtk() {
-	local _src=/usr/share/themes/Orchis-Dark-Compact _dst="$1" _d
-	[[ -d "$_src" ]] || { echo "orchis-theme not installed: $_src" >&2; return 1; }
+	local _src="$srcdir/orchis-grey/Orchis-Grey-Dark-Compact" _dst="$1" _d
 	install -d "$_dst"
 	for _d in gtk-2.0 gtk-3.0 gtk-4.0; do cp -a "$_src/$_d" "$_dst/"; done
 	sed 's/^Name=.*/Name=Orchis-Dark-Pro/; s/^GtkTheme=.*/GtkTheme=Orchis-Dark-Pro/; s/^MetacityTheme=.*/MetacityTheme=Orchis-Dark-Pro/' \
 		"$_src/index.theme" > "$_dst/index.theme"
-	# Only rule blocks whose selector holds a checked/indeterminate check or radio.
-	perl -0pi -e 's/([^{}]*\b(?:check|radio):(?:hover:)?(?:checked|indeterminate)[^{}]*\{[^}]*?)#81C995/${1}#3281EA/gi' \
-		"$_dst"/gtk-3.0/gtk*.css "$_dst"/gtk-4.0/gtk*.css
 	if grep -Pzo '(?:check|radio):checked[^{}]*\{[^}]*#81C995' "$_dst"/gtk-3.0/gtk.css >/dev/null; then
-		echo "Orchis-Dark-Pro: green checkbox rule left behind" >&2; return 1
-	fi
-	_orchis_gtk2_assets "$_dst/gtk-2.0/assets"
-}
-
-# GTK2 draws check/radio from PNGs (the tick is a transparent cut-out). An HSL shift maps
-# #81C995 onto #3281EA (L x0.86, S x2.03, hue +77 deg) and keeps the hover/active/disabled steps.
-_orchis_gtk2_assets() {
-	local _f _px
-	for _f in "$1"/{,menu-}{checkbox,radio}-{checked,mixed}*.png; do
-		magick "$_f" -define modulate:colorspace=HSL -modulate 86,203,142.8 "$_f"
-	done
-	_px=$(magick "$1/checkbox-checked.png" -format '%[hex:p{4,12}]' info:)
-	if [[ "$_px" != 3[0-4]8[0-4]E[89A]* ]]; then
-		echo "Orchis-Dark-Pro: GTK2 checkbox not recoloured ($_px)" >&2; return 1
+		echo "Orchis-Dark-Pro: green checkbox rule left (tweak primary not applied)" >&2; return 1
 	fi
 }
 

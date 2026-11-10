@@ -119,6 +119,6 @@ osd.inactive.label.bg: Flat Solid
 osd.inactive.label.bg.color: #3c3c3c
 osd.inactive.label.text.color: #909090
 osd.hilight.bg: Flat Solid
-osd.hilight.bg.color: #3281ea
+osd.hilight.bg.color: #dddddd
 osd.unhilight.bg: Flat Solid
 osd.unhilight.bg.color: #4c4c4c

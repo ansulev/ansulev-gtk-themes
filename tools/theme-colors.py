@@ -15,6 +15,7 @@ menubar, buttons, header, tabs, progress, slider, scrollbar and check/radio in t
 CSS paints, which Fusion cannot take from the palette. --check writes nothing and exits 1 on any drift.
 """
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -48,6 +49,12 @@ def _solid(value: str, under: str) -> str:
     return "#%02x%02x%02x" % tuple(round(c * a + u * (1 - a)) for c, u in ((r, ur), (g, ug), (b, ub)))
 
 
+def _expand(path: str) -> str:
+    """$ORCHIS_GREY -> the env value, else the build makepkg leaves in ./src."""
+    default = ROOT / "src" / "orchis-grey" / "Orchis-Grey-Dark-Compact"
+    return path.replace("$ORCHIS_GREY", os.environ.get("ORCHIS_GREY") or str(default))
+
+
 def _contrast(a: str, b: str) -> float:
     """WCAG contrast ratio of two opaque colours."""
     def lum(colour):
@@ -71,7 +78,7 @@ def colours(theme: str) -> dict[str, str]:
     roles, chrome = pal["roles"], pal["chrome"]
     if "accent" not in pal:
         raise KeyError(f"{theme}.json has no \"accent\"")
-    css_path = Path(pal.get("gtk3_css") or ROOT / theme / "gtk-3.0" / "gtk.css")
+    css_path = Path(_expand(pal["gtk3_css"])) if "gtk3_css" in pal else ROOT / theme / "gtk-3.0" / "gtk.css"
     css = css_path.read_text()
 
     def named(name: str) -> str:
@@ -242,7 +249,7 @@ QTabWidget::pane { background-color: $window; border: none; border-top: 1px soli
 QTabBar::tab { background-color: $tabbar; color: $muted; border: none; border-bottom: 2px solid transparent; padding: 6px 12px; }
 QTabBar::tab:selected { color: $fg; border-bottom-color: $accent; }
 QTabBar::tab:hover { color: $fg; }
-QProgressBar { background-color: $trough; color: $fg; border: none; border-radius: 3px; text-align: center; }
+QProgressBar { background-color: $trough; color: $fg; border: none; border-radius: 3px; text-align: right; padding-right: 6px; }
 QProgressBar::chunk { background-color: $progress; border-radius: 3px; }
 QSlider::groove:horizontal { background-color: $groove; height: 4px; border-radius: 2px; }
 QSlider::groove:vertical { background-color: $groove; width: 4px; border-radius: 2px; }

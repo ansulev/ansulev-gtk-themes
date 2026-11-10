@@ -19,7 +19,7 @@ QTabWidget::pane { background-color: #24273a; border: none; border-top: 1px soli
 QTabBar::tab { background-color: #24273a; color: #a5adcb; border: none; border-bottom: 2px solid transparent; padding: 6px 12px; }
 QTabBar::tab:selected { color: #cad3f5; border-bottom-color: #b7bdf8; }
 QTabBar::tab:hover { color: #cad3f5; }
-QProgressBar { background-color: #383c50; color: #cad3f5; border: none; border-radius: 3px; text-align: center; }
+QProgressBar { background-color: #383c50; color: #cad3f5; border: none; border-radius: 3px; text-align: right; padding-right: 6px; }
 QProgressBar::chunk { background-color: #b7bdf8; border-radius: 3px; }
 QSlider::groove:horizontal { background-color: #565b72; height: 4px; border-radius: 2px; }
 QSlider::groove:vertical { background-color: #565b72; width: 4px; border-radius: 2px; }
