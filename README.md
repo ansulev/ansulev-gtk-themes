@@ -1,22 +1,16 @@
 # ansulev-gtk-themes
 
-GTK themes for Ansulev Lab Linux boxes. Two themes that exist in no other repo and
-are owned by no package.
+GTK themes for Ansulev Lab Linux boxes, re-based on palette roles, plus Orchis-Dark-Pro built
+from the installed orchis-theme. Rosepine-Dark-Moon was dropped in 1.7 (in git history up to `cc3d442`, 1.6-1).
 
 | theme | origin |
 |---|---|
-| `Rosepine-Dark-Moon` | prebuilt `Rosepine-BL-LB-Dark-Moon` from [Fausto-Korpsvart/Rose-Pine-GTK-Theme](https://github.com/Fausto-Korpsvart/Rose-Pine-GTK-Theme) (GPL-3.0); upstream archived 2025-10-23, maintained here |
 | `Everforest-Dark` | Angel's variant, 75 files apart from the archcraft source |
 | `Nordic-Darker` | [EliverLara/Nordic](https://github.com/EliverLara/Nordic) branch `darker` (GPL-3.0, last commit 2026-07-23) re-based on the palette roles: Nord surfaces, dimmer foreground `#d8dee9`, flat chrome ladder, recoloured xfwm4 at three tiers. Upstream Nordic is a separate theme |
 | `Dracula-Dusk` | [Dracula](https://github.com/dracula/gtk) (MIT) recoloured with the Dracula Dusk palette (`github.com/ansulev/dracula-dusk`): lower chroma, dim warm foreground `#c8c5be`, soft selection `#454158`. Upstream Dracula stays with `dracula-gtk-theme` |
-| `Cat-Frappe-Blue` | [catppuccin/gtk](https://github.com/catppuccin/gtk) final release (GPL-3.0, archived 2024-06-02), Frappé + blue, the daytime/long-session pick: text/base 8.1:1 (Mocha 11.3:1). Latte-white `#eff1f5` text mapped to Frappé text `#c6d0f5`, mantle lifted to `surface`, gtk-2.0 and xfwm4 ported from Rosepine-Dark-Moon (`xfwm4-recolor.py <Theme> Rosepine-Dark-Moon`, `png-recolor.py`) |
+| `Orchis-Dark-Pro` | built at package time from the installed `orchis-theme` (Orchis-Dark-Compact GTK, Orchis-Dark xfwm4): checked check/radio on the accent `#3281EA` not success green, xfwm4 button SVGs scaled for `-hdpi`/`-xhdpi`, Qt schemes from its GTK3 colours |
+| `Cat-Frappe-Blue` | [catppuccin/gtk](https://github.com/catppuccin/gtk) final release (GPL-3.0, archived 2024-06-02), Frappé + blue, the daytime/long-session pick: text/base 8.1:1 (Mocha 11.3:1). Latte-white `#eff1f5` text mapped to Frappé text `#c6d0f5`, mantle lifted to `surface`, gtk-2.0 and xfwm4 ported from the former Rosepine-Dark-Moon (`xfwm4-recolor.py`, `png-recolor.py`) |
 | `Cat-Machi-Lavender` | same source, Macchiato + lavender, the evening pick: text/base 9.9:1, a low-chroma accent kept apart from Rosepine's iris and Dracula-Dusk's purple |
-
-Both were live-only under `~/.themes` until 2026-08-15, which made them one
-`rm -rf` from gone. This repo is now their source of truth.
-
-`OB-Rosepine-Dark-Moon` in `ansulev-openbox-themes` was built from this theme's
-own `gtk.css`, so the two stay in step.
 
 ## Layout
 
@@ -36,19 +30,6 @@ need.
 Filtering happens in `package()`, never in the tree. There is no second copy of
 these themes to recover from.
 
-## Rosepine-Dark-Moon fixes
-
-Upstream is archived, so fixes land here. CSS overrides are appended as an
-"Ansulev Lab fixes" block at the end of `gtk.css` (and the identical
-`gtk-dark.css`), never scattered through the compiled rules.
-
-| area | upstream | fix |
-|---|---|---|
-| GTK3 selection | `treeview.view:selected` = Dawn `#f2e9e1` bg, dark fg (Thunar sidebar/list) | iris `rgba(196,167,231,.30)`, fg `#faf4ed`; hover `.36`, backdrop `.20` |
-| GTK4 selection | `alpha(currentColor,.06)`, weaker than hover `.08` | same iris scale as GTK3 |
-| GTK3 warning | `border-spacing` (GTK4-only) in `combobox > button > box` | removed |
-| GTK2 warnings | `engine "adwaita"` — Arch ships no GTK2 Adwaita engine | removed; pixmap engine draws as before |
-
 ## Design rules (apply to every theme, enforced by `tools/`)
 
 One role palette per theme in `tools/palettes/<theme>.json` is the source of truth.
@@ -65,7 +46,7 @@ One role palette per theme in `tools/palettes/<theme>.json` is the source of tru
 
 9. **Porting an upstream theme** (Dracula-Dusk is the pattern): copy the installed upstream, patch hex with the project's map (`dracula-dusk.sh`), make `gtk-3.0/gtk.css` the single compiled file (GTK 3.24 loads `gtk-3.20/gtk.css` first; ship that as `gtk-3.0` and delete the split `@import` files), then `theme-normalize.py` (palette `remap`, `remap_rgb` for `rgba()` triples, `remap_regex` for targeted rewrites, e.g. selection), `theme-chrome.py`, `theme-lint.py`, `xfwm4-recolor.py` (grey ramp), `png-recolor.py <Theme> assets gtk-2.0 metacity-1` (hue-preserving, uses `tools/palettes/<Theme>.map`, run once on fresh files). The package scales the xfwm4 frame to the three tiers from whatever scale the repo holds (`_xfwm_src_scale`).
 
-10. **GTK2 and Qt follow GTK3.** `python3 -I tools/theme-colors.py <Theme>` writes the theme's `gtk-2.0/gtkrc` `gtk-color-scheme` values and `qt/qt5ct/<Theme>.conf` + `qt/qt6ct/<Theme>.conf` from one source: palette roles and `chrome`, the palette `accent` (checked check/radio/switch, measured from the GTK3 assets) and the GTK3 `@define-color` selection and `:link`/`:visited` colours. `--check` exits 1 on drift; run it in the release gate. The package installs the schemes to `/usr/share/qt{5,6}ct/colors/`.
+10. **GTK2 and Qt follow GTK3.** `python3 -I tools/theme-colors.py <Theme>` writes the theme's `gtk-2.0/gtkrc` `gtk-color-scheme` values and `qt/qt5ct/<Theme>.conf` + `qt/qt6ct/<Theme>.conf` from one source: palette roles and `chrome`, the palette `accent` (checked check/radio/switch, measured from the GTK3 assets) and the GTK3 `@define-color` selection and `:link`/`:visited` colours. `--check` exits 1 on drift; run it in the release gate. The package installs the schemes to `/usr/share/qt{5,6}ct/colors/`. A theme built from an installed upstream (Orchis-Dark-Pro) sets `gtk3_css` to the upstream file and `"gtk2": false` (upstream's gtkrc already matches its GTK3), so only its Qt schemes are generated; `package()` runs `--check`, so an upstream colour change fails the build.
 
 New theme = new palette JSON (with `accent`), then `theme-normalize.py <Theme>`, `theme-colors.py <Theme>` and `theme-lint.py <Theme>`.
 
@@ -76,7 +57,7 @@ Qt draws with **Fusion** plus the theme's generated colour scheme. The GTK2 brid
 `~/.config/qt5ct/qt5ct.conf` and `qt6ct/qt6ct.conf` hold:
 
 ```ini
-color_scheme_path=/usr/share/qt6ct/colors/Rosepine-Dark-Moon.conf   ; qt5ct: /usr/share/qt5ct/...
+color_scheme_path=/usr/share/qt6ct/colors/Orchis-Dark-Pro.conf   ; qt5ct: /usr/share/qt5ct/...
 custom_palette=true
 style=Fusion
 standard_dialogs=gtk3      ; Qt file dialogs are the real GTK3 chooser

@@ -5,7 +5,7 @@ using the WORKING-TREE theme and save a PNG. Nothing is installed.
 Usage: render-filechooser.py <theme-dir> <out.png>
 The theme is exposed through a temp XDG_DATA_HOME, so GTK loads the repo copy.
 Run it with the interpreter's default isolation off (it needs gi), e.g.
-  python3 tools/render-filechooser.py Rosepine-Dark-Moon /tmp/rose.png
+  python3 tools/render-filechooser.py Everforest-Dark /tmp/everforest.png
 """
 import os
 import shutil

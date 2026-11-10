@@ -3,7 +3,7 @@
 
 Usage: xfwm4-recolor.py <theme-dir> [<source-theme>]
 With <source-theme>, the frame was copied from a theme already on its own ramp (e.g.
-Rosepine-Dark-Moon): each pixel keeps its position on the source ramp, so source base
+Everforest-Dark): each pixel keeps its position on the source ramp, so source base
 becomes target base, source fg becomes target fg (role for role, not by raw luminance).
 Gradient map: each pixel's luminance picks a colour on the ramp
 crust < base < surface < overlay < edge < muted < fg (sorted by luminance, roles from

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Apply a theme's role palette to its compiled GTK CSS (idempotent).
 
-Usage: theme-normalize.py <theme-dir>   e.g. Rosepine-Dark-Moon
+Usage: theme-normalize.py <theme-dir>   e.g. Everforest-Dark
 
 1. drop_rules: remove rule blocks whose selector list is exactly the given
    string, so the base rule (the SoT for that widget) applies everywhere.
