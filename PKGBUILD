@@ -30,7 +30,7 @@
 # Pruning the source would be irreversible — there is no other copy.
 
 pkgname=ansulev-gtk-themes
-pkgver=1.8
+pkgver=1.9
 pkgrel=1
 pkgdesc="GTK themes — ANSULEV workspace"
 arch=('any')
@@ -97,9 +97,14 @@ package() {
 		 Cat-Frappe-Blue Cat-Machi-Lavender Orchis-Dark-Pro
 	install -Dm644 -t "$pkgdir"/usr/share/qt5ct/colors "$startdir"/qt/qt5ct/*.conf
 	install -Dm644 -t "$pkgdir"/usr/share/qt6ct/colors "$startdir"/qt/qt6ct/*.conf
-	# Menu colours Fusion cannot take from the palette (see tools/theme-colors.py), one qss per theme.
+	# Widget colours Fusion cannot take from the palette (see tools/theme-colors.py), one qss per
+	# theme; its check/radio/arrow SVGs live next to the GTK theme, where the qss points.
 	install -Dm644 -t "$pkgdir"/usr/share/qt5ct/qss "$startdir"/qt/qss/*.qss
 	install -Dm644 -t "$pkgdir"/usr/share/qt6ct/qss "$startdir"/qt/qss/*.qss
+	local _qss
+	for _qss in "$startdir"/qt/qss/*/; do
+		install -Dm644 -t "$_themesdir/$(basename "$_qss")/qt" "$_qss"*.svg
+	done
 	find "$_themesdir" -type d -exec chmod 755 {} +
 	find "$_themesdir" -type f -exec chmod 644 {} +
 }

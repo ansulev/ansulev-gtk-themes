@@ -10,14 +10,15 @@ Source of truth, per theme:
     and the :link / :visited colours.
 Writes <Theme>/gtk-2.0/gtkrc (gtk-color-scheme values only; skipped when the palette says
 "gtk2": false, i.e. the repo holds no gtkrc) and qt/qt5ct/<Theme>.conf (21 roles),
-qt/qt6ct/<Theme>.conf (22 roles, + Accent), and qt/qss/<Theme>.qss: the GTK3 `menu` background and
-`menu menuitem:hover` colour, which Fusion cannot take from the palette (it derives the menu from
-Window). --check writes nothing and exits 1 on any drift.
+qt/qt6ct/<Theme>.conf (22 roles, + Accent), and qt/qss/<Theme>.qss (+ qt/qss/<Theme>/*.svg): menus,
+menubar, buttons, header, tabs, progress, slider, scrollbar and check/radio in the colours the GTK3
+CSS paints, which Fusion cannot take from the palette. --check writes nothing and exits 1 on any drift.
 """
 import json
 import re
 import sys
 from pathlib import Path
+from string import Template
 
 ROOT = Path(__file__).resolve().parent.parent
 HEX = re.compile(r"#[0-9a-fA-F]{6}\b")
@@ -40,9 +41,21 @@ def _rgb(value: str) -> tuple[float, ...]:
 
 def _solid(value: str, under: str) -> str:
     """Flatten a translucent colour over an opaque one: what the eye sees, as #rrggbb."""
+    if value.strip().lower() == "transparent":
+        return _solid(under, "#000000")
     r, g, b, a = _rgb(value)
     ur, ug, ub, _ = _rgb(under)
     return "#%02x%02x%02x" % tuple(round(c * a + u * (1 - a)) for c, u in ((r, ur), (g, ug), (b, ub)))
+
+
+def _contrast(a: str, b: str) -> float:
+    """WCAG contrast ratio of two opaque colours."""
+    def lum(colour):
+        chan = [v / 255 for v in _rgb(colour)[:3]]
+        chan = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in chan]
+        return 0.2126 * chan[0] + 0.7152 * chan[1] + 0.0722 * chan[2]
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
 
 
 def _first(css: str, pattern: str, what: str) -> str:
@@ -72,10 +85,14 @@ def colours(theme: str) -> dict[str, str]:
     qt_sel = _rule_bg(css, rule) if rule else sel_bg
     fg = _solid(named("theme_fg_color"), base)
     menu_bg, menu_hover = _menu(css, fg)
-    return {
+    window = roles[chrome["window"]]
+    widgets = _widgets(css, fg, window, roles, pal["accent"])
+    widgets["check_fg"] = max((fg, base), key=lambda tick: _contrast(tick, widgets["check"]))
+    return {**widgets,
         "fg": fg, "base": base, "menu_bg": menu_bg, "menu_hover": menu_hover,
         "window": roles[chrome["window"]], "titlebar": roles[chrome["titlebar"]],
         "sidebar": roles[chrome["sidebar"]], "statusbar": roles[chrome["statusbar"]],
+        "menubar": roles[chrome.get("menubar", "window")],
         "surface": roles["surface"], "overlay": roles["overlay"], "edge": roles["edge"],
         "crust": roles["crust"], "muted": roles["muted"], "accent": pal["accent"],
         "sel_bg": sel_bg, "sel_fg": _solid(named("theme_selected_fg_color"), sel_bg),
@@ -107,15 +124,49 @@ def _last_bg(css: str, selector: str) -> str:
     return found
 
 
+def _wash(value: str, fg: str) -> str:
+    """alpha(currentColor, a) / image(#x) -> a plain CSS colour."""
+    wash = re.fullmatch(r"alpha\(currentColor,\s*([\d.]+)\)", value)
+    if wash:
+        r, g, b, _ = _rgb(fg)
+        return f"rgba({r:.0f}, {g:.0f}, {b:.0f}, {wash.group(1)})"
+    image = re.fullmatch(r"image\((#[0-9a-fA-F]{6})\)", value)
+    return image.group(1) if image else value
+
+
+def _paint(css: str, selectors: tuple[str, ...], fg: str, under: str, default: str) -> str:
+    """Opaque colour GTK paints for the first selector found (last rule wins), else <default>."""
+    for selector in selectors:
+        try:
+            value = _wash(_last_bg(css, selector), fg)
+            return _solid(value, under).lower()
+        except (LookupError, ValueError):
+            continue
+    return default
+
+
+def _widgets(css: str, fg: str, window: str, roles: dict[str, str], accent: str) -> dict[str, str]:
+    """Per-widget colours for the qss: buttons, list header, tab bar, progress, scale, scrollbar, check."""
+    def paint(sel, default, under=window):
+        return _paint(css, sel, fg, under, default)
+    return {
+        "button": paint(("button",), roles["surface"]),
+        "header": paint(("treeview.view header button", "header button"), roles["surface"]),
+        "tabbar": paint(("notebook > header", "notebook header"), window),
+        "trough": paint(("progressbar > trough", "progressbar trough"), roles["edge"]),
+        "progress": paint(("progressbar > trough > progress", "progressbar progress"), accent),
+        "groove": paint(("scale > trough", "scale trough"), roles["edge"]),
+        "scale_fill": paint(("scale > trough > highlight", "scale highlight"), accent),
+        "scale_handle": paint(("scale > trough > slider", "scale slider"), accent),
+        "scroll": paint(("scrollbar slider", "scrollbar > range > trough > slider"), roles["muted"]),
+        "check": paint(("check:checked", "checkbutton check:checked"), accent),
+    }
+
+
 def _menu(css: str, fg: str) -> tuple[str, str]:
     """(menu background, hovered item background) as GTK3 paints them, opaque."""
     bg = _solid(_last_bg(css, "menu"), "#000000")
-    hover = _last_bg(css, "menu menuitem:hover")
-    wash = re.fullmatch(r"alpha\(currentColor,\s*([\d.]+)\)", hover)
-    if wash:
-        r, g, b, _ = _rgb(fg)
-        hover = f"rgba({r:.0f}, {g:.0f}, {b:.0f}, {wash.group(1)})"
-    return bg, _solid(hover, bg)
+    return bg, _solid(_wash(_last_bg(css, "menu menuitem:hover"), fg), bg)
 
 
 def _link(css: str, state: str) -> str:
@@ -169,11 +220,70 @@ def render_qt(theme: str, c: dict[str, str], major: int) -> str:
     return head + "".join(f"{k}_colors={', '.join(v[:count])}\n" for k, v in rows.items())
 
 
+QSS = Template("""\
+/* $theme: Qt widgets as GTK3 paints them. Generated by tools/theme-colors.py from
+   $css_src + tools/palettes/$theme.json. Do not hand-edit. */
+QMenu { background-color: $menu_bg; }
+QMenu::item:selected { background-color: $menu_hover; color: $fg; }
+QMenuBar { background-color: $menubar; }
+QMenuBar::item { background: transparent; padding: 4px 8px; }
+QMenuBar::item:selected { background-color: $menu_hover; }
+QPushButton, QComboBox { background-color: $button; color: $fg; border: 1px solid $edge; border-radius: 4px; }
+QPushButton { padding: 4px 12px; }
+QComboBox { padding: 3px 8px; }
+QPushButton:hover, QComboBox:hover { background-color: $overlay; }
+QPushButton:pressed, QPushButton:checked { background-color: $edge; }
+QPushButton:disabled, QComboBox:disabled { color: $muted; }
+QPushButton:default { border-color: $accent; }
+QComboBox::drop-down { border: none; width: 20px; }
+QComboBox::down-arrow { image: url($assets/arrow.svg); width: 10px; height: 10px; }
+QHeaderView::section { background-color: $header; color: $fg; border: none; border-bottom: 1px solid $edge; padding: 4px 6px; }
+QTabWidget::pane { background-color: $window; border: none; border-top: 1px solid $edge; }
+QTabBar::tab { background-color: $tabbar; color: $muted; border: none; border-bottom: 2px solid transparent; padding: 6px 12px; }
+QTabBar::tab:selected { color: $fg; border-bottom-color: $accent; }
+QTabBar::tab:hover { color: $fg; }
+QProgressBar { background-color: $trough; color: $fg; border: none; border-radius: 3px; text-align: center; }
+QProgressBar::chunk { background-color: $progress; border-radius: 3px; }
+QSlider::groove:horizontal { background-color: $groove; height: 4px; border-radius: 2px; }
+QSlider::groove:vertical { background-color: $groove; width: 4px; border-radius: 2px; }
+QSlider::sub-page:horizontal, QSlider::add-page:vertical { background-color: $scale_fill; border-radius: 2px; }
+QSlider::handle:horizontal, QSlider::handle:vertical { background-color: $scale_handle; border: 1px solid $edge; width: 14px; height: 14px; border-radius: 8px; }
+QSlider::handle:horizontal { margin: -6px 0; }
+QSlider::handle:vertical { margin: 0 -6px; }
+QScrollBar:vertical { background: transparent; width: 10px; border: none; margin: 0; }
+QScrollBar:horizontal { background: transparent; height: 10px; border: none; margin: 0; }
+QScrollBar::handle { background-color: $scroll; border-radius: 3px; margin: 2px; }
+QScrollBar::handle:vertical { min-height: 24px; }
+QScrollBar::handle:horizontal { min-width: 24px; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; border: none; background: none; }
+QScrollBar::add-page, QScrollBar::sub-page { background: none; }
+QCheckBox::indicator, QRadioButton::indicator { width: 14px; height: 14px; border: 1px solid $edge; background-color: $base; }
+QCheckBox::indicator { border-radius: 3px; }
+QRadioButton::indicator { border-radius: 8px; }
+QCheckBox::indicator:checked, QCheckBox::indicator:indeterminate, QRadioButton::indicator:checked { border-color: $check; background-color: $check; }
+QCheckBox::indicator:checked { image: url($assets/check.svg); }
+QCheckBox::indicator:indeterminate { image: url($assets/mixed.svg); }
+QRadioButton::indicator:checked { image: url($assets/radio.svg); }
+""")
+
+# Indicator glyphs drawn on the check colour ($fg) and the combo arrow in the text colour ($text);
+# Qt scales each SVG to its subcontrol.
+GLYPHS = {
+    "check.svg": '<path d="M3.5 8.5l3 3 6-7" fill="none" stroke="$fg" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    "mixed.svg": '<path d="M4 8h8" stroke="$fg" stroke-width="2" stroke-linecap="round"/>',
+    "radio.svg": '<circle cx="8" cy="8" r="3" fill="$fg"/>',
+    "arrow.svg": '<path d="M3 6l5 5 5-5z" fill="$text"/>',
+}
+QSS_ASSETS = "/usr/share/themes/{theme}/qt"  # installed by PKGBUILD next to the GTK theme
+
+
 def render_qss(theme: str, c: dict[str, str]) -> str:
-    return (f"/* {theme}: Qt menus as GTK3 paints them. Generated by tools/theme-colors.py from\n"
-            f"   {c['css_src']} (menu, menu menuitem:hover). Do not hand-edit. */\n"
-            f"QMenu {{ background-color: {c['menu_bg']}; }}\n"
-            f"QMenu::item:selected {{ background-color: {c['menu_hover']}; color: {c['fg']}; }}\n")
+    return QSS.substitute(c, theme=theme, menubar=c["menubar"], assets=QSS_ASSETS.format(theme=theme))
+
+
+def render_glyph(body: str, c: dict[str, str]) -> str:
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">'
+            + Template(body).substitute(fg=c["check_fg"], text=c["fg"]) + "</svg>\n")
 
 
 def outputs(theme: str) -> dict[Path, str]:
@@ -185,6 +295,8 @@ def outputs(theme: str) -> dict[Path, str]:
     for major in (5, 6):
         out[ROOT / "qt" / f"qt{major}ct" / f"{theme}.conf"] = render_qt(theme, c, major)
     out[ROOT / "qt" / "qss" / f"{theme}.qss"] = render_qss(theme, c)
+    for name, body in GLYPHS.items():
+        out[ROOT / "qt" / "qss" / theme / name] = render_glyph(body, c)
     return out
 
 
