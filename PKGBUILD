@@ -30,8 +30,8 @@
 # Pruning the source would be irreversible — there is no other copy.
 
 pkgname=ansulev-gtk-themes
-pkgver=1.7
-pkgrel=4
+pkgver=1.8
+pkgrel=1
 pkgdesc="GTK themes — ANSULEV workspace"
 arch=('any')
 url="https://github.com/ansulev/ansulev-gtk-themes"
@@ -48,6 +48,10 @@ options=(!strip !emptydirs)
 #     read as "OK", not "on". They take the accent #3281EA instead, which is what upstream's
 #     --tweaks primary does; real success states (entry.success, levelbar full) stay green.
 #     GTK2 gets the same change on its check/radio PNGs.
+#  3. openbox-3 / labwc: upstream ships none. orchis/openbox-3/themerc (colours measured from the
+#     GTK3 + xfwm4 theme) goes inside the GTK theme, so one name serves GTK, xfwm4, openbox and labwc.
+#     Masks are rendered from the Orchis xfwm4 button SVGs per tier: 1x in Orchis-Dark-Pro (labwc
+#     scales on Wayland), 1.5x / 2x in -hdpi / -xhdpi for openbox on X11.
 makedepends=('orchis-theme' 'perl' 'imagemagick' 'python')
 optdepends=('xfwm4: xfwm4 window decorations'
             'plank: plank dock theme'
@@ -86,6 +90,9 @@ package() {
 	_orchis_xfwm4 Orchis-Dark       "$_themesdir/Orchis-Dark-Pro"       1   2
 	_orchis_xfwm4 Orchis-Dark-hdpi  "$_themesdir/Orchis-Dark-Pro-hdpi"  1.5 3
 	_orchis_xfwm4 Orchis-Dark-xhdpi "$_themesdir/Orchis-Dark-Pro-xhdpi" 2   4
+	_orchis_openbox "$_themesdir/Orchis-Dark-Pro"       1
+	_orchis_openbox "$_themesdir/Orchis-Dark-Pro-hdpi"  1.5
+	_orchis_openbox "$_themesdir/Orchis-Dark-Pro-xhdpi" 2
 	python3 -I "$startdir"/tools/theme-colors.py --check Everforest-Dark Dracula-Dusk Nordic-Darker \
 		 Cat-Frappe-Blue Cat-Machi-Lavender Orchis-Dark-Pro
 	install -Dm644 -t "$pkgdir"/usr/share/qt5ct/colors "$startdir"/qt/qt5ct/*.conf
@@ -147,6 +154,30 @@ _orchis_xfwm4() {
 	fi
 	if grep -l 'r="2"' "$_dst"/xfwm4/menu-*.svg >/dev/null; then
 		echo "$_name: menu dot not enlarged" >&2; return 1
+	fi
+}
+
+# _orchis_openbox <dst-theme-dir> <scale>
+# themerc metrics scaled by <scale> (rounded away from zero); each mask is the Orchis xfwm4 glyph
+# rasterised at <scale> (alpha > 50%, trimmed): crisp per tier, never pixel-doubled. Openbox and
+# labwc fall back to these masks for hover/pressed/toggled states that have none of their own.
+_orchis_openbox() {
+	local _x=/usr/share/themes/Orchis-Dark/xfwm4 _d="$1/openbox-3" _k=$2 _m _dpi _h
+	[[ -d "$_x" ]] || { echo "orchis-theme not installed: $_x" >&2; return 1; }
+	_dpi=$(awk -v k="$_k" 'BEGIN { print 96 * k }')
+	install -Dm644 "$startdir"/orchis/openbox-3/themerc "$_d/themerc"
+	K=$_k perl -pi -e 's/^((?:padding|border|menu\.border|menu\.overlap|menu\.separator|osd\.border|window\.client\.padding)[\w.]*): (-?\d+)$/"$1: " . int($2*$ENV{K} + ($2 < 0 ? -0.5 : 0.5))/e' "$_d/themerc"
+	for _m in close:close max:maximize max_toggled:maximize-toggled iconify:hide shade:shade \
+		shade_toggled:shade-toggled desk:stick desk_toggled:stick-toggled; do
+		magick -background none -density "$_dpi" "$_x/${_m#*:}-active.svg" \
+			-alpha extract -threshold 50% -negate -trim +repage "$_d/${_m%%:*}.xbm"
+	done
+	# Submenu arrow: the shade chevron turned to point right.
+	magick -background none -density "$_dpi" "$_x/shade-active.svg" \
+		-alpha extract -threshold 50% -negate -trim +repage -rotate 90 "$_d/bullet.xbm"
+	_h=$(magick identify -format '%h' "$_d/max.xbm")
+	if [[ "$_h" != "$(awk -v k="$_k" 'BEGIN { printf "%d", 10 * k }')" ]]; then
+		echo "${1##*/}: openbox max mask is ${_h}px, expected 10px x $_k" >&2; return 1
 	fi
 }
 
