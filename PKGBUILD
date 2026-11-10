@@ -31,7 +31,7 @@
 
 pkgname=ansulev-gtk-themes
 pkgver=1.10
-pkgrel=1
+pkgrel=2
 pkgdesc="GTK themes — ANSULEV workspace"
 arch=('any')
 url="https://github.com/ansulev/ansulev-gtk-themes"
@@ -127,6 +127,8 @@ _orchis_gtk() {
 	for _d in gtk-2.0 gtk-3.0 gtk-4.0; do cp -a "$_src/$_d" "$_dst/"; done
 	sed 's/^Name=.*/Name=Orchis-Dark-Pro/; s/^GtkTheme=.*/GtkTheme=Orchis-Dark-Pro/; s/^MetacityTheme=.*/MetacityTheme=Orchis-Dark-Pro/' \
 		"$_src/index.theme" > "$_dst/index.theme"
+	# Solid notification + whisker menu (orchis/gtk-3.0/ansulev.css), last in the file so it wins.
+	cat "$startdir/orchis/gtk-3.0/ansulev.css" >> "$_dst/gtk-3.0/gtk.css"
 	if grep -Pzo '(?:check|radio):checked[^{}]*\{[^}]*#81C995' "$_dst"/gtk-3.0/gtk.css >/dev/null; then
 		echo "Orchis-Dark-Pro: green checkbox rule left (tweak primary not applied)" >&2; return 1
 	fi

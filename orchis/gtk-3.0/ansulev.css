@@ -1,0 +1,4 @@
+/* ansulev: appended to Orchis-Dark-Pro gtk-3.0/gtk.css by PKGBUILD _orchis_gtk.
+   Solid popups: upstream draws notifications rgba(0,0,0,0.75) and the whisker frame at 0.97 alpha. */
+#XfceNotifyWindow { background-color: #2C2C2C; }
+window#whiskermenu-window > frame > border { background-color: #212121; }
