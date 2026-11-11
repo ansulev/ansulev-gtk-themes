@@ -52,15 +52,15 @@ New theme = new palette JSON (with `accent`), then `theme-normalize.py <Theme>`,
 
 ## Qt (qt5ct / qt6ct)
 
-Qt draws with **Fusion** plus the theme's generated colour scheme. The GTK2 bridge (`gtk2` from qt5-styleplugins, `qt6gtk2`) is not used. It takes GTK2 widget sizes in device pixels at `Xft.dpi` 192, and Qt then scales them again. Measured on 2026-11-06 with Qt 6.12, `qt6gtk2` 0.7 and the same Sans 12 font: menu rows were 50 px under the bridge and 28 px under Fusion, and button icons sat above the label. XSETTINGS overrides any gtkrc dpi or font fix, and `qt6gtk2` upstream has been archived since 2024-09-26.
+Qt draws with the **GTK2 bridge** (`gtk2` from qt5-styleplugins, `qt6gtk2`) plus the theme's generated colour scheme and qss; Fusion breaks the look. The bridge takes GTK2 sizes in device pixels at `Xft.dpi` 192 and Qt scales them again, so menu rows came out at 50 px. The qss gives `QMenu::item` the GTK3 `menu menuitem` padding, which takes the row size away from the bridge: 26 px (Qt6) / 28 px (Qt5) for Orchis, measured 2026-11-11.
 
 `~/.config/qt5ct/qt5ct.conf` and `qt6ct/qt6ct.conf` hold:
 
 ```ini
 color_scheme_path=/usr/share/qt6ct/colors/Orchis-Dark-Pro.conf   ; qt5ct: /usr/share/qt5ct/...
 custom_palette=true
-style=Fusion
-standard_dialogs=gtk3      ; Qt file dialogs are the real GTK3 chooser
+style=qt6gtk2             ; qt5ct: gtk2
+standard_dialogs=gtk2
 buttonbox_layout=3         ; GNOME order, as GTK
 ```
 
