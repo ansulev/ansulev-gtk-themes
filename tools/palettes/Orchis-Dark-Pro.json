@@ -1,5 +1,5 @@
 {
-  "_doc": "Orchis-Dark-Pro is upstream-owned (orchis-theme) and built from it in PKGBUILD, so this palette only feeds tools/theme-colors.py (Qt schemes). Roles measured from Orchis-Dark-Compact gtk-3.0 (orchis-theme 2026_07_07); since 1.10 the CSS is upstream's grey variant built by PKGBUILD build() (accent $grey-200 #DDDDDD): window #212121, views/menubar/xfwm4 bar #2C2C2C, popovers #3C3C3C, text_view #1d1d1d, disabled fg white .5 over the window. Its GTK2 scheme is upstream's own and already matches its GTK3.",
+  "_doc": "Orchis-Dark-Pro is upstream-owned (orchis-theme) and built from it in PKGBUILD, so this palette only feeds tools/theme-colors.py (Qt schemes). Roles measured from Orchis-Dark-Compact gtk-3.0 (orchis-theme 2026_07_07); since 1.10 the CSS is upstream's grey variant built by PKGBUILD build() (accent lowered to $grey-450 #868686; check tick white as upstream on() draws it): window #212121, views/menubar/xfwm4 bar #2C2C2C, popovers #3C3C3C, text_view #1d1d1d, disabled fg white .5 over the window. Its GTK2 scheme is upstream's own and already matches its GTK3.",
   "gtk3_css": "$ORCHIS_GREY/gtk-3.0/gtk.css",
   "gtk2": false,
   "qt_selection_rule": "treeview.view:selected",
@@ -20,5 +20,6 @@
     "window": "base",
     "sidebar": "base"
   },
-  "accent": "#dddddd"
+  "accent": "#868686",
+  "check_fg": "#ffffff"
 }

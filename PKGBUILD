@@ -30,15 +30,15 @@
 # Pruning the source would be irreversible — there is no other copy.
 
 pkgname=ansulev-gtk-themes
-pkgver=1.10
-pkgrel=2
+pkgver=1.11
+pkgrel=1
 pkgdesc="GTK themes — ANSULEV workspace"
 arch=('any')
 url="https://github.com/ansulev/ansulev-gtk-themes"
 license=('GPL3')
 options=(!strip !emptydirs)
 # Orchis-Dark-Pro's GTK 2/3/4 is upstream Orchis built here as its grey variant (install.sh -t grey
-# -c dark -s compact --tweaks submenu primary): accent $grey-200 #DDDDDD with dark text on it, and
+# -c dark -s compact --tweaks submenu primary), accent lowered to $_orchis_accent in build(), and
 # check/radio on the accent instead of the green success colour (that is what `primary` does, GTK2
 # PNGs included). Same tag and checksum as Arch's orchis-theme 2026_07_07, whose package still
 # supplies xfwm4 (no accent there). Fixes over upstream:
@@ -54,6 +54,10 @@ options=(!strip !emptydirs)
 _orchis_tag=2026-07-07
 source=("orchis-theme-$_orchis_tag.tar.gz::https://github.com/vinceliuice/orchis-theme/archive/refs/tags/$_orchis_tag.tar.gz")
 sha256sums=('a977ecfeb13a7e68a40393dfed1b578864dfb968ff21b9eceda83ffbef9e460f')
+# Grey accent: upstream $grey-200 glares as focus ring / taskbar / pathbar indicator. $grey-450 from
+# upstream's own scale, ~3.9:1 on the #2C2C2C views; on() keeps white text on it.
+_orchis_accent_up='#DDDDDD'
+_orchis_accent='#868686'
 makedepends=('orchis-theme' 'sassc' 'perl' 'imagemagick' 'python')
 optdepends=('xfwm4: xfwm4 window decorations'
             'plank: plank dock theme'
@@ -72,6 +76,12 @@ _xfwm_src_scale() { case $1 in Dracula-Dusk | Nordic-Darker) echo 1 ;; *) echo 2
 # Upstream's grey variant; tools/theme-colors.py reads the same build (ORCHIS_GREY, default ./src).
 build() {
 	cd "$srcdir/Orchis-theme-$_orchis_tag"
+	# Accent set at upstream's two generators: the Sass theme() and gtkrc.sh (GTK2 colours).
+	sed -i "s/@if (\$color == 'grey') { @return \$grey-200; }/@if (\$color == 'grey') { @return $_orchis_accent; }/" \
+		src/_sass/_colors.scss
+	sed -i "/-Grey)/,/;;/s/theme_color='$_orchis_accent_up'/theme_color='$_orchis_accent'/" gtkrc.sh
+	grep -q "@return $_orchis_accent; }" src/_sass/_colors.scss && grep -q "theme_color='$_orchis_accent'" gtkrc.sh ||
+		{ echo "Orchis accent patch failed" >&2; return 1; }
 	rm -rf "$srcdir/orchis-grey" && install -d "$srcdir/orchis-grey"
 	./install.sh -d "$srcdir/orchis-grey" -t grey -c dark -s compact --tweaks submenu primary >/dev/null
 	[[ -f "$srcdir/orchis-grey/Orchis-Grey-Dark-Compact/gtk-3.0/gtk.css" ]] || {
@@ -112,7 +122,11 @@ package() {
 	# theme; its check/radio/arrow SVGs live next to the GTK theme, where the qss points.
 	install -Dm644 -t "$pkgdir"/usr/share/qt5ct/qss "$startdir"/qt/qss/*.qss
 	install -Dm644 -t "$pkgdir"/usr/share/qt6ct/qss "$startdir"/qt/qss/*.qss
-	local _qss
+	# dunst colour drop-in per theme; theme-switch links it into ~/.config/dunst/dunstrc.d.
+	local _qss _dn
+	for _dn in "$startdir"/dunst/*.conf; do
+		install -Dm644 "$_dn" "$_themesdir/$(basename "$_dn" .conf)/dunst/dunstrc.conf"
+	done
 	for _qss in "$startdir"/qt/qss/*/; do
 		install -Dm644 -t "$_themesdir/$(basename "$_qss")/qt" "$_qss"*.svg
 	done
@@ -124,14 +138,36 @@ package() {
 _orchis_gtk() {
 	local _src="$srcdir/orchis-grey/Orchis-Grey-Dark-Compact" _dst="$1" _d
 	install -d "$_dst"
-	for _d in gtk-2.0 gtk-3.0 gtk-4.0; do cp -a "$_src/$_d" "$_dst/"; done
+	for _d in gtk-2.0 gtk-3.0 gtk-4.0 plank; do cp -a "$_src/$_d" "$_dst/"; done
 	sed 's/^Name=.*/Name=Orchis-Dark-Pro/; s/^GtkTheme=.*/GtkTheme=Orchis-Dark-Pro/; s/^MetacityTheme=.*/MetacityTheme=Orchis-Dark-Pro/' \
 		"$_src/index.theme" > "$_dst/index.theme"
+	_orchis_dim_assets "$_dst"
+	! grep -rqi "$_orchis_accent_up" "$_dst"/gtk-{2,3,4}.0 ||
+		{ echo "Orchis-Dark-Pro: upstream accent left" >&2; return 1; }
 	# Solid notification + whisker menu (orchis/gtk-3.0/ansulev.css), last in the file so it wins.
 	cat "$startdir/orchis/gtk-3.0/ansulev.css" >> "$_dst/gtk-3.0/gtk.css"
 	if grep -Pzo '(?:check|radio):checked[^{}]*\{[^}]*#81C995' "$_dst"/gtk-3.0/gtk.css >/dev/null; then
 		echo "Orchis-Dark-Pro: green checkbox rule left (tweak primary not applied)" >&2; return 1
 	fi
+}
+
+# Upstream ships its PNGs (GTK2 check/radio/entry/progress, GTK3/4 scale and selection-mode check)
+# pre-rendered at the upstream accent; re-rendering them needs its Inkscape pipeline for every
+# variant. Scaling the light greys (> 58%) by accent/upstream lands the accent exactly and keeps
+# anti-aliased edges in step; darker pixels (ticks, backgrounds) stay.
+_orchis_dim_assets() {
+	local _f _n _k=$(( 16#${_orchis_accent:1:2} ))/$(( 16#${_orchis_accent_up:1:2} ))
+	while IFS= read -r -d '' _f; do
+		_n=$(_orchis_count "$_f" "$_orchis_accent_up")
+		(( _n > 3 )) || continue
+		magick "$_f" -channel RGB -fx "r > 0.58 ? r*$_k : r" "$_f"
+		(( $(_orchis_count "$_f" "$_orchis_accent_up") == 0 )) || { echo "$_f: upstream accent left" >&2; return 1; }
+	done < <(find "$1"/gtk-2.0 "$1"/gtk-3.0/assets "$1"/gtk-4.0/assets -name '*.png' -print0)
+}
+
+# _orchis_count <png> <colour>: pixels of exactly <colour>.
+_orchis_count() {
+	magick "$1" -alpha off -fill black +opaque "$2" -fill white -opaque "$2" -format '%[fx:int(mean*w*h)]' info:
 }
 
 # _orchis_xfwm4 <src-theme> <dst-theme> <scale> <dot-radius>
